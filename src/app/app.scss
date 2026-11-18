@@ -1,0 +1,20 @@
+.coque { height: 100vh; background: var(--app-fond); }
+.menu { width: 272px; background: #fff; border-right: 1px solid var(--mat-sys-outline-variant); padding: 8px 12px; }
+.marque {
+  display: block;
+  padding: 16px 12px 20px;
+  text-decoration: none;
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+  }
+
+}
+.actif { background: var(--mat-sys-primary-container) !important; }
+.barre { background: rgba(255, 255, 255, .85); backdrop-filter: blur(6px); border-bottom: 1px solid var(--mat-sys-outline-variant); position: sticky; top: 0; z-index: 5; }
+.espace { flex: 1; }
+.contenu { padding: 24px; max-width: 1280px; margin: 0 auto; }
+@media (max-width: 600px) { .contenu { padding: 16px; } }

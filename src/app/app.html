@@ -1,0 +1,29 @@
+<mat-sidenav-container class="coque">
+  <mat-sidenav [mode]="mode()" [opened]="!compact()" class="menu" role="navigation">
+    <a class="marque" routerLink="/biens" aria-label="Nas-Sarra Immobilier – accueil">
+        <img src="logo.png" alt="Nas-Sarra Immobilier" width="254" height="48" />
+    </a>
+    <mat-nav-list>
+      @for (l of liens; track l.route) {
+        <a mat-list-item [routerLink]="l.route" routerLinkActive="actif" [routerLinkActiveOptions]="{ exact: l.exact }">
+          <mat-icon matListItemIcon aria-hidden="true">{{ l.icone }}</mat-icon>
+          <span matListItemTitle>{{ l.texte }}</span>
+        </a>
+      }
+    </mat-nav-list>
+  </mat-sidenav>
+
+  <mat-sidenav-content>
+    <mat-toolbar class="barre">
+      @if (compact()) {
+        <button mat-icon-button (click)="sidenav().toggle()" aria-label="Ouvrir le menu"><mat-icon>menu</mat-icon></button>
+      }
+      <span class="espace"></span>
+      <button mat-button (click)="changerAgent()" aria-label="Changer d’agent">
+        <mat-icon>account_circle</mat-icon>
+        {{ identite.nom() ?? 'Identifiez-vous' }}
+      </button>
+    </mat-toolbar>
+    <main class="contenu"><router-outlet /></main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

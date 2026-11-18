@@ -1,0 +1,13 @@
+import { Routes } from '@angular/router';
+
+export const routes: Routes = [
+  { path: '', pathMatch: 'full', redirectTo: 'biens' },
+  { path: 'biens', title: 'Biens estimés', loadComponent: () => import('./features/biens/biens-liste-page').then(m => m.BiensListePage) },
+  { path: 'biens/nouveau', title: 'Nouveau bien', loadComponent: () => import('./features/biens/bien-form-page').then(m => m.BienFormPage) },
+  { path: 'biens/:id', title: 'Bien', loadComponent: () => import('./features/biens/bien-detail-page').then(m => m.BienDetailPage) },
+  { path: 'estimations/:id', title: 'Estimation', loadComponent: () => import('./features/estimations/estimation-page').then(m => m.EstimationPage) },
+  { path: 'annonces', title: 'Annonces de marché', loadComponent: () => import('./features/annonces/annonces-page').then(m => m.AnnoncesPage) },
+  { path: 'parametrage', title: 'Paramétrage', loadComponent: () => import('./features/parametrage/parametrage-page').then(m => m.ParametragePage) },
+  { path: 'parametrage/historique', title: 'Historique des paramètres', loadComponent: () => import('./features/parametrage/historique-page').then(m => m.HistoriquePage) },
+  { path: '**', redirectTo: 'biens' },
+];

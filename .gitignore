@@ -1,0 +1,66 @@
+# See http://help.github.com/ignore-files/ for more about ignoring files.
+
+# compiled output
+/dist
+/tmp
+/out-tsc
+/bazel-out
+
+# dependencies
+/node_modules
+# If you want to package the npm modules as a tarball inside the project's git repository, comment out the following line
+.pnp
+.pnp.js
+
+# IDEs and editors
+.idea/
+.project
+.classpath
+.cproject
+.launch
+.settings/
+*.sublime-project
+*.sublime-workspace
+
+# Visual Studio Code
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.history/
+*.local
+
+# test coverage
+/coverage
+
+# profiling files
+*.prof
+
+# misc
+/.angular/cache
+.sass-cache/
+connect.lock
+coverage
+liberation
+node_modules/
+npm-debug.log
+yarn-error.log
+yarn.lock
+package-lock.lock
+pnpm-lock.yaml
+*.pem
+
+# e2e
+/e2e/reports
+/e2e/screenshots
+
+# parcel cache
+.parcel-cache
+
+# Optional Netlify folder
+.netlify
+
+# System files
+.DS_Store
+Thumbs.db
