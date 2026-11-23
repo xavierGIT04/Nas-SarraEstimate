@@ -3,9 +3,11 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, shareReplay } from 'rxjs';
 import {
   AnnonceMarcheResponse, BienResponse, BienResume, CreationAnnonceMarcheRequest, CreationBienRequest,
-  CreationParametreRequest, CreationQuartierRequest, EstimationResponse, EstimationResumeResponse,
-  HistoriqueParametreResponse, ModificationAnnonceMarcheRequest, ModificationParametreRequest, PageResponse,
-  ParametreResponse, QuartierResume, ResultatSynchronisation, TypeParametreResponse,
+  CreationParametreRequest, CreationQuartierRequest, CreationTransactionRequest, EstimationResponse,
+  EstimationResumeResponse, HistoriqueParametreResponse, ModificationAnnonceMarcheRequest,
+  ModificationParametreRequest, ModificationTransactionRequest, PageResponse, ParametreResponse,
+  QuartierResume, RecalibrageResponse, ResultatSynchronisation, StatutTransaction, TransactionResponse,
+  TypeParametreResponse,
 } from './models';
 
 @Injectable({ providedIn: 'root' })
@@ -91,5 +93,46 @@ export class AnnonceService {
   }
   synchroniser(): Observable<ResultatSynchronisation> {
     return this.http.post<ResultatSynchronisation>('/api/annonces-marche/catalogue/synchronisation', null);
+  }
+}
+
+/** Étape 9a : transactions réelles (vérité terrain de l'apprentissage). */
+@Injectable({ providedIn: 'root' })
+export class TransactionService {
+  private readonly http = inject(HttpClient);
+
+  lister(statut: StatutTransaction | null, page: number, taille: number): Observable<PageResponse<TransactionResponse>> {
+    let params = new HttpParams().set('page', page).set('taille', taille);
+    if (statut) params = params.set('statut', statut);
+    return this.http.get<PageResponse<TransactionResponse>>('/api/transactions', { params });
+  }
+  obtenir(id: number): Observable<TransactionResponse> {
+    return this.http.get<TransactionResponse>(`/api/transactions/${id}`);
+  }
+  creer(req: CreationTransactionRequest): Observable<TransactionResponse> {
+    return this.http.post<TransactionResponse>('/api/transactions', req);
+  }
+  modifier(id: number, req: ModificationTransactionRequest): Observable<TransactionResponse> {
+    return this.http.patch<TransactionResponse>(`/api/transactions/${id}`, req);
+  }
+  conclure(id: number): Observable<TransactionResponse> {
+    return this.http.post<TransactionResponse>(`/api/transactions/${id}/conclusion`, null);
+  }
+  valider(id: number): Observable<TransactionResponse> {
+    return this.http.post<TransactionResponse>(`/api/transactions/${id}/validation`, null);
+  }
+  annuler(id: number): Observable<TransactionResponse> {
+    return this.http.post<TransactionResponse>(`/api/transactions/${id}/annulation`, null);
+  }
+}
+
+/** Étapes 9b et 9c-taux : recalibrage manuel (« simulation » = bilan sans rien écrire). */
+@Injectable({ providedIn: 'root' })
+export class ApprentissageService {
+  private readonly http = inject(HttpClient);
+
+  recalibrer(simulation: boolean): Observable<RecalibrageResponse> {
+    return this.http.post<RecalibrageResponse>('/api/apprentissage/recalibrage', null,
+      { params: new HttpParams().set('simulation', simulation) });
   }
 }

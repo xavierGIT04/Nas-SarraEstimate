@@ -46,6 +46,11 @@ const LIBELLES: Record<string, string> = {
   valeurCapitalisee: 'Valeur capitalisée', poidsParametre: 'Poids paramétré', partFusion: 'Part dans la fusion',
     // niveaux de paramètres (étape 8 ter) et origine « système » de l'historique
   niveau: 'Niveau', COURANT: 'Courant', AVANCE: 'Avancé', SYSTEME: 'Système',
+  // statuts de transaction (étape 9a)
+  EN_COURS: 'En cours', CONCLUE: 'Conclue', VALIDEE: 'Validée', ANNULEE: 'Annulée',
+  // limites du recalibrage (étape 9)
+  VARIATION_MAX: 'Variation maximale par cycle atteinte', BORNE_MIN: 'Borne minimale atteinte',
+  BORNE_MAX: 'Borne maximale atteinte',
 };
 
 export function libelle(nom: string): string {
