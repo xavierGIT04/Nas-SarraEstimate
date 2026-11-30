@@ -26,7 +26,7 @@ const positif = (c: AbstractControl): ValidationErrors | null => (c.value == nul
     <mat-dialog-content>
       <p class="discret">Ne saisissez que des faits (prix, surface, quartier) : ni texte copié, ni photo, ni numéro de téléphone.</p>
       <form [formGroup]="form" class="f" id="form-annonce" (ngSubmit)="envoyer()">
-        <mat-form-field><mat-label>Source (site, provenance)</mat-label><input matInput formControlName="source" maxlength="80" />
+        <mat-form-field><mat-label>Source (site, provenance)</mat-label><input matInput formControlName="source" maxlength="200" />
           @if (form.controls.source.invalid && form.controls.source.touched) { <mat-error>Champ obligatoire.</mat-error> }</mat-form-field>
         <mat-form-field><mat-label>Lien (facultatif)</mat-label><input matInput formControlName="urlSource" maxlength="600" /></mat-form-field>
         <mat-form-field class="large"><mat-label>Titre (facultatif)</mat-label><input matInput formControlName="titre" maxlength="255" /></mat-form-field>
