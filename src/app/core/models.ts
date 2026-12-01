@@ -7,7 +7,7 @@ export type PeriodiciteLoyer = 'MENSUEL' | 'NUITEE';
 export type OrigineAnnonce = 'CATALOGUE_AGENCE' | 'SAISIE_AGENT';
 export type TypeOperation = 'CREATION' | 'MODIFICATION' | 'DESACTIVATION' | 'RESTAURATION';
 export type OrigineModification = 'AGENT' | 'APPRENTISSAGE' | 'SYSTEME';
-export type GenreChamp = 'TEXTE' | 'DECIMAL' | 'BOOLEEN' | 'ENUMERATION';
+export type GenreChamp = 'TEXTE' | 'DECIMAL' | 'BOOLEEN' | 'ENUMERATION' | 'REFERENCE';
 /** Étape 9a : cycle de vie d'une transaction. */
 export type StatutTransaction = 'EN_COURS' | 'CONCLUE' | 'VALIDEE' | 'ANNULEE';
 
@@ -20,6 +20,8 @@ export interface ChampDescription {
     activation: boolean;
     optionnel: boolean;
     valeurs: string[];
+    /** Type de paramètre cible d'un champ REFERENCE (ex. « villes »). */
+    typeReference?: string | null;
 }
 export interface TypeParametreResponse {
     type: string;
@@ -54,8 +56,8 @@ export interface HistoriqueParametreResponse {
 export interface PageResponse<T> { contenu: T[]; page: number; taille: number; totalElements: number; totalPages: number }
 
 // ---------- Quartiers ----------
-export interface QuartierResume { id: number; code: string; libelle: string; prixBaseTerrainM2: number; prixBaseProvisoire: boolean }
-export interface CreationQuartierRequest { libelle: string; prixBaseTerrainM2: number }
+export interface QuartierResume { id: number; code: string; libelle: string; prixBaseTerrainM2: number; prixBaseProvisoire: boolean; villeId: number; ville: string }
+export interface CreationQuartierRequest { villeId: number; libelle: string; prixBaseTerrainM2: number }
 
 // ---------- Biens ----------
 export interface ReferenceResume { id: number; code: string; libelle: string }
@@ -79,6 +81,7 @@ export interface CreationBienRequest {
     nombreNiveaux?: number | null;
     locatifOuCommercial?: boolean | null;
     loyerMensuelActuel?: number | null;
+    nombreLotsLocatifs?: number | null;
 }
 export interface EquipementResponse {
     id: number;
@@ -92,6 +95,7 @@ export interface BienResponse {
     version: number;
     nature: NatureBien;
     quartier: ReferenceResume | null;
+    ville: ReferenceResume | null;
     adresse: string | null;
     latitude: number | null;
     longitude: number | null;
@@ -107,6 +111,7 @@ export interface BienResponse {
     nombreNiveaux: number | null;
     locatifOuCommercial: boolean | null;
     loyerMensuelActuel: number | null;
+    nombreLotsLocatifs: number | null;
     equipements: EquipementResponse[];
     dateCreation: string;
 }
@@ -115,6 +120,7 @@ export interface BienResume {
     id: number;
     nature: NatureBien;
     quartier: ReferenceResume | null;
+    ville: ReferenceResume | null;
     adresse: string | null;
     surfaceTerrainM2: number;
     dateCreation: string;
@@ -327,4 +333,61 @@ export interface ProblemeApi {
     typeParametre?: string;
     cle?: string;
     raisons?: string[];
+}
+
+
+// ---------- Dossier client ----------
+export type TypeAjustement = 'FORCE' | 'FAIBLESSE';
+export type StatutDossier = 'BROUILLON' | 'EMIS';
+export type Positionnement = 'ATTRACTIF' | 'COHERENT' | 'SUPERIEUR';
+
+export interface AjustementRequest { type: TypeAjustement; libelle: string; commentaire?: string | null; impactPourcent?: number | null }
+export interface SaisieDossierRequest {
+    version?: number | null;
+    mandant?: string | null;
+    prixDemande?: number | null;
+    recommandation?: string | null;
+    ajustements?: AjustementRequest[] | null;
+}
+export interface DossierIdentification {
+    bienId: number; nature: NatureBien; quartier: string; ville: string | null; adresse: string | null;
+    typeBien: string | null; standing: string | null; surfaceTerrainM2: number; surfaceBatieM2: number | null;
+    anneeConstruction: number | null; nombreNiveaux: number | null; nombreLotsLocatifs: number | null;
+    mandant: string | null; equipements: string[];
+}
+export interface DossierResultat {
+    prixMin: number; prixCentral: number; prixMax: number; indiceConfiance: number | null; statutEstimation: StatutEstimation;
+}
+export interface DossierMethode {
+    methode: MethodeEstimation; titre: string; explication: string;
+    prixMin: number; prixCentral: number; prixMax: number;
+    indiceConfiance: number | null; partFusion: number | null;
+    /** JSON libre : objet si @JsonRawValue est honoré, sinon chaîne JSON. */
+    detail: unknown;
+}
+export interface DossierStrategie {
+    prixDemande: number | null; ecartPrixDemande: number | null; positionnement: Positionnement | null;
+    prixPlancher: number; prixCible: number; prixPlafond: number;
+    affichageMin: number; affichageMax: number; recommandation: string | null;
+}
+export interface DossierAjustement { libelle: string; commentaire: string | null; impactPourcent: number | null }
+export interface DossierEstimationResponse {
+    estimationId: number;
+    version: number | null;
+    reference: string | null;
+    statut: StatutDossier;
+    dateEtablissement: string;
+    dateValidite: string;
+    identification: DossierIdentification;
+    contexteSecteur: string | null;
+    resultat: DossierResultat;
+    methodes: DossierMethode[];
+    lectureEcart: string | null;
+    pointsAttention: string[];
+    avertissementsInternes: string[];
+    strategie: DossierStrategie;
+    forces: DossierAjustement[];
+    faiblesses: DossierAjustement[];
+    piecesAFournir: string[];
+    conditions: string;
 }

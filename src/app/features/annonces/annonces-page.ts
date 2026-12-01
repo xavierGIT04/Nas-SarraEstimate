@@ -46,7 +46,7 @@ import { AnnonceFormDialog } from './annonce-form-dialog';
         <mat-form-field><mat-label>Quartier</mat-label>
           <mat-select [value]="quartierId()" (selectionChange)="quartierId.set($event.value); charger()">
             <mat-option [value]="null">Tous les quartiers</mat-option>
-            @for (q of quartiers() ?? []; track q.id) { <mat-option [value]="q.id">{{ q.valeurs['libelle'] }}</mat-option> }
+            @for (q of quartiers() ?? []; track q.id) { <mat-option [value]="q.id">{{ q.valeurs['libelle'] }} ({{ q.valeurs['ville'] }}</mat-option> }
           </mat-select></mat-form-field>
         <mat-slide-toggle [checked]="actifsSeulement()" (change)="actifsSeulement.set($event.checked); charger()">Annonces actives seulement</mat-slide-toggle>
       </div>

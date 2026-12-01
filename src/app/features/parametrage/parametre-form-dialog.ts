@@ -46,6 +46,16 @@ const NOMBRE = /^-?\d+([.,]\d+)?$/;
                 @if (champ(c.nom).hasError('required')) { <mat-error>Champ obligatoire.</mat-error> }
               </mat-form-field>
             }
+            @case ('REFERENCE') {
+               <mat-form-field>
+                   <mat-label>{{ lib(c.nom) }}</mat-label>
+                   <mat-select [formControlName]="c.nom">
+                          @for (o of options()[c.nom] ?? []; track o.id) { <mat-option [value]="o.valeurs['code']">{{ o.valeurs['libelle'] }}</mat-option> }
+                   </mat-select>
+                   @if (data.item && c.immuable) { <mat-hint>Non modifiable après création.</mat-hint> }
+                   @if (champ(c.nom).hasError('required')) { <mat-error>Champ obligatoire.</mat-error> }
+               </mat-form-field>
+            }
             @default {
               <mat-form-field [class.large]="c.nom === 'localites'">
                 <mat-label>{{ lib(c.nom) }}</mat-label>
@@ -92,6 +102,7 @@ export class ParametreFormDialog {
     protected readonly erreur = signal<ErreurApi | null>(null);
     protected readonly titre = libelle(this.data.definition.type);
     protected readonly lib = libelle;
+    protected readonly options = signal<Record<string, ParametreResponse[]>>({});
 
     constructor() {
         const { definition, item, prefill } = this.data;
@@ -103,6 +114,14 @@ export class ParametreFormDialog {
                     { nonNullable: true, validators: this.validateurs(c) });
             if (item && c.immuable) ctrl.disable();
             this.form.addControl(c.nom, ctrl);
+        }
+        for (const c of definition.champs) {
+            if (c.genre === 'REFERENCE' && c.typeReference) {
+                this.api.lister(c.typeReference, true).subscribe({
+                    next: l => this.options.update(o => ({ ...o, [c.nom]: l })),
+                    error: e => this.erreur.set(enErreurApi(e)),
+                });
+            }
         }
     }
 

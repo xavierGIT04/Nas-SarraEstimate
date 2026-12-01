@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { toSignal, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormArray, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { MatAutocompleteModule, MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { MatButtonModule } from '@angular/material/button';
@@ -12,7 +12,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { Router, RouterLink } from '@angular/router';
-import { catchError, debounceTime, distinctUntilChanged, forkJoin, map, of, startWith, switchMap } from 'rxjs';
+import { catchError, debounceTime, distinctUntilChanged, forkJoin, map, of, startWith, switchMap, combineLatest } from 'rxjs';
 import { ErreurApi, enErreurApi } from '../../core/erreur-api';
 import { CreationBienRequest, NatureBien, ParametreResponse, QuartierResume } from '../../core/models';
 import { BienService, ParametrageService } from '../../core/services';
@@ -23,6 +23,7 @@ interface Referentiels {
   voies: ParametreResponse[]; topographies: ParametreResponse[]; statuts: ParametreResponse[];
   viabilisations: ParametreResponse[]; typesBien: ParametreResponse[]; standings: ParametreResponse[];
   typesEquipement: ParametreResponse[];
+  villes: ParametreResponse[];
 }
 
 const positif = (c: AbstractControl): ValidationErrors | null => (c.value == null || c.value === '' || Number(c.value) > 0 ? null : { positif: true });
@@ -51,6 +52,13 @@ const quartierChoisi = (c: AbstractControl): ValidationErrors | null => (c.value
         <section class="carte">
           <h2>Localisation</h2>
           <div class="grille">
+            <mat-form-field>
+                  <mat-label>Ville</mat-label>
+                  <mat-select formControlName="ville">
+                      @for (r of ref()!.villes; track r.id) { <mat-option [value]="r.id">{{ r.valeurs['libelle'] }}</mat-option> }
+                  </mat-select>
+                  @if (form.controls.ville.invalid && form.controls.ville.touched) { <mat-error>Champ obligatoire.</mat-error> }
+            </mat-form-field>
             <mat-form-field>
               <mat-label>Quartier</mat-label>
               <input matInput formControlName="quartier" [matAutocomplete]="auto" autocomplete="off" />
@@ -112,6 +120,8 @@ const quartierChoisi = (c: AbstractControl): ValidationErrors | null => (c.value
               @if (form.controls.locatifOuCommercial.value) {
                 <mat-form-field><mat-label>Loyer mensuel actuel (XOF, facultatif)</mat-label><input matInput type="number" inputmode="decimal" formControlName="loyerMensuelActuel" />
                   <mat-hint>Active la capitalisation du revenu locatif.</mat-hint></mat-form-field>
+                <mat-form-field><mat-label>Nombre de lots locatifs</mat-label><input matInput type="number" inputmode="decimal" formControlName="nombreLotsLocatifs" />
+                      <mat-hint>Indispensable pour un immeuble.</mat-hint></mat-form-field>
               }
             </div>
           </section>
@@ -169,9 +179,11 @@ export class BienFormPage {
   protected readonly erreur = signal<ErreurApi | null>(null);
   protected readonly envoi = signal(false);
 
+
   protected readonly form = this.fb.group({
     nature: this.fb.control<NatureBien>('TERRAIN', { nonNullable: true }),
     quartier: this.fb.control<QuartierResume | string | null>(null, [quartierChoisi]),
+    ville: this.fb.control<number | null>(null, Validators.required),
     adresse: this.fb.control('', { nonNullable: true }),
     latitude: this.fb.control<number | null>(null),
     longitude: this.fb.control<number | null>(null),
@@ -187,6 +199,7 @@ export class BienFormPage {
     nombreNiveaux: this.fb.control<number | null>(null),
     locatifOuCommercial: this.fb.control(false, { nonNullable: true }),
     loyerMensuelActuel: this.fb.control<number | null>(null, [positif]),
+    nombreLotsLocatifs: this.fb.control<number | null>(null, [positif]) ,
     equipements: this.fb.array([this.nouvelEquipement()].slice(1)),
   }, { validators: [(g) => ((g.get('latitude')?.value == null) === (g.get('longitude')?.value == null) ? null : { coordonnees: true })] });
 
@@ -194,10 +207,15 @@ export class BienFormPage {
   protected readonly texteQuartier = toSignal(
     this.form.controls.quartier.valueChanges.pipe(map(v => (typeof v === 'string' ? v.trim() : ''))), { initialValue: '' });
   protected readonly suggestions = toSignal(
-    this.form.controls.quartier.valueChanges.pipe(
-      startWith(''), map(v => (typeof v === 'string' ? v : '')), debounceTime(200), distinctUntilChanged(),
-      switchMap(t => this.biens.rechercherQuartiers(t).pipe(catchError(() => of([] as QuartierResume[]))))),
-    { initialValue: [] as QuartierResume[] });
+        combineLatest([
+            this.form.controls.quartier.valueChanges.pipe(
+                startWith(''), map(v => (typeof v === 'string' ? v : '')), debounceTime(200), distinctUntilChanged()),
+            this.form.controls.ville.valueChanges.pipe(startWith(this.form.controls.ville.value), distinctUntilChanged()),
+        ]).pipe(
+            switchMap(([t, villeId]) => villeId == null
+                ? of([] as QuartierResume[])
+                : this.biens.rechercherQuartiers(t, villeId).pipe(catchError(() => of([] as QuartierResume[]))))),
+        { initialValue: [] as QuartierResume[] });
 
   constructor() {
     // Champs obligatoires du bâti : activés seulement pour la nature BATI.
@@ -213,7 +231,17 @@ export class BienFormPage {
       statuts: this.parametres.lister('statuts-juridiques', true), viabilisations: this.parametres.lister('viabilisations', true),
       typesBien: this.parametres.lister('types-bien', true), standings: this.parametres.lister('standings', true),
       typesEquipement: this.parametres.lister('types-equipement', true),
-    }).subscribe({ next: r => this.ref.set(r), error: e => this.erreurChargement.set(enErreurApi(e)) });
+      villes: this.parametres.lister('villes', true),
+    }).subscribe({
+        next: r => {
+            this.ref.set(r);
+            if (this.form.controls.ville.value == null && r.villes.length > 0) this.form.controls.ville.setValue(r.villes[0].id);
+        },
+        error: e => this.erreurChargement.set(enErreurApi(e)),
+    });
+      // Changer de ville invalide le quartier choisi.
+      this.form.controls.ville.valueChanges.pipe(takeUntilDestroyed())
+          .subscribe(() => this.form.controls.quartier.setValue(null));
   }
 
   private nouvelEquipement() {
@@ -234,16 +262,20 @@ export class BienFormPage {
   protected quartierSelectionne(e: MatAutocompleteSelectedEvent): void {
     if (e.option.value === null) this.form.controls.quartier.setValue(this.texteQuartier());
   }
-  protected creerQuartier(): void {
-    const libelle = this.texteQuartier();
-    this.dialog.open(QuartierRapideDialog, { data: { libelle } }).afterClosed().subscribe((r: ParametreResponse | undefined) => {
-      if (!r) { this.form.controls.quartier.setValue(libelle); return; }
-      this.form.controls.quartier.setValue({
-        id: r.id, code: String(r.valeurs['code']), libelle: String(r.valeurs['libelle']),
-        prixBaseTerrainM2: Number(r.valeurs['prixBaseTerrainM2']), prixBaseProvisoire: r.valeurs['prixBaseProvisoire'] === true,
-      });
-    });
-  }
+    protected creerQuartier(): void {
+        const libelle = this.texteQuartier();
+        const villeId = this.form.controls.ville.value;
+        if (villeId == null) { this.form.controls.ville.markAsTouched(); return; }
+        const ville = String(this.ref()?.villes.find(v => v.id === villeId)?.valeurs['libelle'] ?? '');
+        this.dialog.open(QuartierRapideDialog, { data: { libelle, villeId, ville } }).afterClosed().subscribe((r: ParametreResponse | undefined) => {
+            if (!r) { this.form.controls.quartier.setValue(libelle); return; }
+            this.form.controls.quartier.setValue({
+                id: r.id, code: String(r.valeurs['code']), libelle: String(r.valeurs['libelle']),
+                prixBaseTerrainM2: Number(r.valeurs['prixBaseTerrainM2']), prixBaseProvisoire: r.valeurs['prixBaseProvisoire'] === true,
+                villeId, ville,
+            });
+        });
+    }
 
   protected soumettre(estimer: boolean): void {
     this.form.markAllAsTouched();
@@ -260,6 +292,7 @@ export class BienFormPage {
         typeBienId: v.typeBienId, standingId: v.standingId, surfaceBatieM2: v.surfaceBatieM2, anneeConstruction: v.anneeConstruction,
         nombreNiveaux: v.nombreNiveaux, locatifOuCommercial: v.locatifOuCommercial,
         loyerMensuelActuel: v.locatifOuCommercial ? v.loyerMensuelActuel : null,
+        nombreLotsLocatifs: v.locatifOuCommercial ? v.nombreLotsLocatifs : null
       } : {}),
     };
     this.envoi.set(true);

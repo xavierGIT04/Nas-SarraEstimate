@@ -11,5 +11,6 @@ export const routes: Routes = [
   { path: 'apprentissage', title: 'Apprentissage continu', loadComponent: () => import('./features/apprentissage/apprentissage-page').then(m => m.ApprentissagePage) },
   { path: 'parametrage', title: 'Paramétrage', loadComponent: () => import('./features/parametrage/parametrage-page').then(m => m.ParametragePage) },
   { path: 'parametrage/historique', title: 'Historique des paramètres', loadComponent: () => import('./features/parametrage/historique-page').then(m => m.HistoriquePage) },
+    { path: 'estimations/:id/dossier', title: 'Dossier client', loadComponent: () => import('./features/dossier/dossier-page').then(m => m.DossierPage) },
   { path: '**', redirectTo: 'biens' },
 ];

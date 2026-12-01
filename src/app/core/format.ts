@@ -51,6 +51,11 @@ const LIBELLES: Record<string, string> = {
   // limites du recalibrage (étape 9)
   VARIATION_MAX: 'Variation maximale par cycle atteinte', BORNE_MIN: 'Borne minimale atteinte',
   BORNE_MAX: 'Borne maximale atteinte',
+  villes: 'Villes', ville: 'Ville',
+
+    // dossier client
+  FORCE: 'Force', FAIBLESSE: 'Faiblesse', BROUILLON: 'Brouillon', EMIS: 'Émis',
+  ATTRACTIF: 'Prix attractif', COHERENT: 'Prix cohérent', SUPERIEUR: 'Prix supérieur à l’estimation',
 };
 
 export function libelle(nom: string): string {

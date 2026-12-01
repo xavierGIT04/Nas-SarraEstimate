@@ -36,7 +36,7 @@ const positif = (c: AbstractControl): ValidationErrors | null => (c.value == nul
           <mat-option value="TERRAIN">Terrain nu</mat-option><mat-option value="BATI">Bâti</mat-option></mat-select>
           @if (type() === 'LOCATION') { <mat-hint>Seules les locations de bâti sont prises en compte.</mat-hint> }</mat-form-field>
         <mat-form-field><mat-label>Quartier</mat-label><mat-select formControlName="quartierId">
-          @for (q of data.quartiers; track q.id) { <mat-option [value]="q.id">{{ q.valeurs['libelle'] }}</mat-option> }</mat-select>
+          @for (q of data.quartiers; track q.id) { <mat-option [value]="q.id">{{ q.valeurs['libelle'] }} ({{ q.valeurs['ville'] }}</mat-option> }</mat-select>
           @if (form.controls.quartierId.invalid && form.controls.quartierId.touched) { <mat-error>Champ obligatoire.</mat-error> }</mat-form-field>
         <mat-form-field><mat-label>Type de bien (facultatif)</mat-label><mat-select formControlName="typeBienId">
           <mat-option [value]="null">—</mat-option>

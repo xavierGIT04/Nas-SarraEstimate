@@ -2,12 +2,14 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, shareReplay } from 'rxjs';
 import {
-  AnnonceMarcheResponse, BienResponse, BienResume, CreationAnnonceMarcheRequest, CreationBienRequest,
-  CreationParametreRequest, CreationQuartierRequest, CreationTransactionRequest, EstimationResponse,
-  EstimationResumeResponse, HistoriqueParametreResponse, ModificationAnnonceMarcheRequest,
-  ModificationParametreRequest, ModificationTransactionRequest, PageResponse, ParametreResponse,
-  QuartierResume, RecalibrageResponse, ResultatSynchronisation, StatutTransaction, TransactionResponse,
-  TypeParametreResponse,
+    AnnonceMarcheResponse, BienResponse, BienResume, CreationAnnonceMarcheRequest, CreationBienRequest,
+    CreationParametreRequest, CreationQuartierRequest, CreationTransactionRequest,
+    DossierEstimationResponse, EstimationResponse,
+    EstimationResumeResponse, HistoriqueParametreResponse, ModificationAnnonceMarcheRequest,
+    ModificationParametreRequest, ModificationTransactionRequest, PageResponse, ParametreResponse,
+    QuartierResume, RecalibrageResponse, ResultatSynchronisation,
+    SaisieDossierRequest, StatutTransaction, TransactionResponse,
+    TypeParametreResponse,
 } from './models';
 
 @Injectable({ providedIn: 'root' })
@@ -46,8 +48,10 @@ export class ParametrageService {
 export class BienService {
   private readonly http = inject(HttpClient);
 
-  rechercherQuartiers(recherche: string): Observable<QuartierResume[]> {
-    return this.http.get<QuartierResume[]>('/api/quartiers', { params: new HttpParams().set('recherche', recherche) });
+  rechercherQuartiers(recherche: string, villeId?: number | null): Observable<QuartierResume[]> {
+        let params = new HttpParams().set('recherche', recherche);
+        if (villeId != null) params = params.set('villeId', villeId);
+        return this.http.get<QuartierResume[]>('/api/quartiers', { params });
   }
   creerQuartier(req: CreationQuartierRequest): Observable<ParametreResponse> {
     return this.http.post<ParametreResponse>('/api/quartiers', req);
@@ -135,4 +139,21 @@ export class ApprentissageService {
     return this.http.post<RecalibrageResponse>('/api/apprentissage/recalibrage', null,
       { params: new HttpParams().set('simulation', simulation) });
   }
+}
+
+
+/** Dossier remis au client pour une estimation : contenu, saisie éditoriale, émission. */
+@Injectable({ providedIn: 'root' })
+export class DossierService {
+    private readonly http = inject(HttpClient);
+
+    obtenir(estimationId: number): Observable<DossierEstimationResponse> {
+        return this.http.get<DossierEstimationResponse>(`/api/estimations/${estimationId}/dossier`);
+    }
+    saisir(estimationId: number, req: SaisieDossierRequest): Observable<DossierEstimationResponse> {
+        return this.http.put<DossierEstimationResponse>(`/api/estimations/${estimationId}/dossier`, req);
+    }
+    emettre(estimationId: number): Observable<DossierEstimationResponse> {
+        return this.http.post<DossierEstimationResponse>(`/api/estimations/${estimationId}/dossier/emission`, null);
+    }
 }

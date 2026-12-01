@@ -19,6 +19,7 @@ import { ErreurPanneau } from '../../shared/ui';
     <h2 mat-dialog-title>Nouveau quartier</h2>
     <mat-dialog-content>
       <p class="discret">Le prix de base saisi sera marqué « provisoire » (confiance réduite) jusqu’à confirmation dans le paramétrage.</p>
+      <p><strong>Ville :</strong> {{ data.ville }}</p>
       <form [formGroup]="form" class="f" id="form-quartier" (ngSubmit)="envoyer()">
         <mat-form-field><mat-label>Nom du quartier</mat-label><input matInput formControlName="libelle" maxlength="150" />
           @if (form.controls.libelle.hasError('required')) { <mat-error>Champ obligatoire.</mat-error> }</mat-form-field>
@@ -37,7 +38,7 @@ import { ErreurPanneau } from '../../shared/ui';
 export class QuartierRapideDialog {
   private readonly api = inject(BienService);
   private readonly ref = inject(MatDialogRef<QuartierRapideDialog, ParametreResponse>);
-  private readonly data = inject<{ libelle: string }>(MAT_DIALOG_DATA);
+  protected readonly data = inject<{ libelle: string; villeId: number; ville: string }>(MAT_DIALOG_DATA);
   protected readonly envoi = signal(false);
   protected readonly erreur = signal<ErreurApi | null>(null);
   protected readonly form = new FormGroup({
@@ -48,7 +49,7 @@ export class QuartierRapideDialog {
   protected envoyer(): void {
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
     this.envoi.set(true);
-    this.api.creerQuartier({ libelle: this.form.controls.libelle.value.trim(), prixBaseTerrainM2: this.form.controls.prix.value! }).subscribe({
+      this.api.creerQuartier({ villeId: this.data.villeId, libelle: this.form.controls.libelle.value.trim(), prixBaseTerrainM2: this.form.controls.prix.value! }).subscribe({
       next: r => this.ref.close(r),
       error: e => { this.erreur.set(enErreurApi(e)); this.envoi.set(false); },
     });

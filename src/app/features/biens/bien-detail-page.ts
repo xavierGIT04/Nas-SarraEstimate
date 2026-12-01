@@ -19,68 +19,77 @@ import { BadgeStatut, Chargement, ErreurPanneau, EtatVide } from '../../shared/u
   template: `
     @if (erreurBien()) { <app-erreur-panneau [erreur]="erreurBien()" /> }
     @else if (!bien()) { <div class="carte"><app-chargement [nombre]="6" /></div> }
-    @else if (bien(); as b) {
-      <div class="page-entete">
-        <div><h1>{{ lib(b.nature) }} · {{ b.quartier?.libelle }}</h1>
-          <p>{{ b.adresse ?? 'Adresse non renseignée' }} · saisi le {{ b.dateCreation | date:'dd MMMM yyyy':'':'fr' }}</p></div>
-        <div class="ligne">
-          <a mat-button routerLink="/biens"><mat-icon>arrow_back</mat-icon> Biens</a>
-          <button mat-flat-button (click)="lancer()" [disabled]="enCours()">
-            <mat-icon>calculate</mat-icon> @if (enCours()) { <mat-spinner diameter="18" /> } @else { Lancer l’estimation }
-          </button>
-        </div>
-      </div>
+    @else {
+        @if (bien(); as b){
+            <div class="page-entete">
+                <div>
+                    <h1>{{ lib(b.nature) }} · {{ b.quartier?.libelle }}
+                    @if (b.ville) {, {{ b.ville.libelle }}}
+                    </h1>
+                    <p>{{ b.adresse ?? 'Adresse non renseignée' }} · saisi le {{ b.dateCreation | date:'dd MMMM yyyy':'':'fr' }}</p>
+                </div>
+                <div class="ligne">
+                    <a mat-button routerLink="/biens"><mat-icon>arrow_back</mat-icon> Biens</a>
+                    <button mat-flat-button (click)="lancer()" [disabled]="enCours()">
+                        <mat-icon>calculate</mat-icon> @if (enCours()) { <mat-spinner diameter="18" /> } @else { Lancer l’estimation }
+                    </button>
+                </div>
+            </div>
 
-      <app-erreur-panneau [erreur]="erreurEstimation()" />
+            <app-erreur-panneau [erreur]="erreurEstimation()" />
 
-      <section class="carte">
-        <h2>Caractéristiques</h2>
-        <dl class="fiche">
-          <div><dt>Surface du terrain</dt><dd>{{ b.surfaceTerrainM2 }} m²</dd></div>
-          <div><dt>Type de voie</dt><dd>{{ b.typeVoie?.libelle }}</dd></div>
-          <div><dt>Topographie</dt><dd>{{ b.topographie?.libelle }}</dd></div>
-          <div><dt>Statut juridique</dt><dd>{{ b.statutJuridique?.libelle }}</dd></div>
-          <div><dt>Viabilisation</dt><dd>{{ b.viabilisations.length ? joindre(b) : 'Aucune' }}</dd></div>
-          @if (b.nature === 'BATI') {
-            <div><dt>Type de bien</dt><dd>{{ b.typeBien?.libelle }}</dd></div>
-            <div><dt>Standing</dt><dd>{{ b.standing?.libelle }}</dd></div>
-            <div><dt>Surface bâtie</dt><dd>{{ b.surfaceBatieM2 }} m²</dd></div>
-            <div><dt>Année de construction</dt><dd>{{ b.anneeConstruction }}</dd></div>
-            @if (b.nombreNiveaux) { <div><dt>Niveaux</dt><dd>{{ b.nombreNiveaux }}</dd></div> }
-            <div><dt>Locatif / commercial</dt><dd>{{ b.locatifOuCommercial ? 'Oui' : 'Non' }}</dd></div>
-            @if (b.loyerMensuelActuel) { <div><dt>Loyer mensuel actuel</dt><dd class="montant">{{ b.loyerMensuelActuel | xof }}</dd></div> }
-          }
-        </dl>
-        @if (b.equipements.length) {
-          <h3>Équipements</h3>
-          <div class="ligne">@for (e of b.equipements; track e.id) {
-            <span class="puce info">{{ e.typeEquipement?.libelle }} · {{ e.montantRetenu | xof }}{{ e.montant == null ? ' (catalogue)' : '' }}</span> }</div>
+            <section class="carte">
+                <h2>Caractéristiques</h2>
+                <dl class="fiche">
+                    <div><dt>Surface du terrain</dt><dd>{{ b.surfaceTerrainM2 }} m²</dd></div>
+                    <div><dt>Type de voie</dt><dd>{{ b.typeVoie?.libelle }}</dd></div>
+                    <div><dt>Topographie</dt><dd>{{ b.topographie?.libelle }}</dd></div>
+                    <div><dt>Statut juridique</dt><dd>{{ b.statutJuridique?.libelle }}</dd></div>
+                    <div><dt>Viabilisation</dt><dd>{{ b.viabilisations.length ? joindre(b) : 'Aucune' }}</dd></div>
+                    @if (b.nature === 'BATI') {
+                        <div><dt>Type de bien</dt><dd>{{ b.typeBien?.libelle }}</dd></div>
+                        <div><dt>Standing</dt><dd>{{ b.standing?.libelle }}</dd></div>
+                        <div><dt>Surface bâtie</dt><dd>{{ b.surfaceBatieM2 }} m²</dd></div>
+                        <div><dt>Année de construction</dt><dd>{{ b.anneeConstruction }}</dd></div>
+                        @if (b.nombreNiveaux) { <div><dt>Niveaux</dt><dd>{{ b.nombreNiveaux }}</dd></div> }
+                        <div><dt>Locatif / commercial</dt><dd>{{ b.locatifOuCommercial ? 'Oui' : 'Non' }}</dd></div>
+                        @if (b.loyerMensuelActuel) { <div><dt>Loyer mensuel actuel</dt><dd class="montant">{{ b.loyerMensuelActuel | xof }}</dd></div> }
+                        @if (b.nombreLotsLocatifs) { <div><dt>Lots locatifs</dt><dd>{{ b.nombreLotsLocatifs }}</dd></div> }
+                    }
+                </dl>
+                @if (b.equipements.length) {
+                    <h3>Équipements</h3>
+                    <div class="ligne">@for (e of b.equipements; track e.id) {
+                        <span class="puce info">{{ e.typeEquipement?.libelle }} · {{ e.montantRetenu | xof }}{{ e.montant == null ? ' (catalogue)' : '' }}</span> }</div>
+                }
+            </section>
+
+            <section class="carte">
+                <h2>Historique des estimations</h2>
+                @if (!historique()) { <app-chargement [nombre]="3" /> }
+                @else if (historique()!.length === 0) {
+                    <app-etat-vide icone="calculate" titre="Pas encore d’estimation" message="Lancez l’estimation pour obtenir une fourchette de prix.">
+                        <button mat-flat-button (click)="lancer()" [disabled]="enCours()">Lancer l’estimation</button>
+                    </app-etat-vide>
+                } @else {
+                    <div class="table-defilante">
+                        <table mat-table [dataSource]="historique()!">
+                            <ng-container matColumnDef="date"><th mat-header-cell *matHeaderCellDef>Date</th><td mat-cell *matCellDef="let e">{{ e.dateCreation | date:'dd/MM/yyyy HH:mm' }}</td></ng-container>
+                            <ng-container matColumnDef="statut"><th mat-header-cell *matHeaderCellDef>Statut</th><td mat-cell *matCellDef="let e"><app-badge-statut [statut]="e.statut" /></td></ng-container>
+                            <ng-container matColumnDef="central"><th mat-header-cell *matHeaderCellDef>Prix central</th><td mat-cell *matCellDef="let e" class="montant"><strong>{{ e.prixCentral | xof }}</strong></td></ng-container>
+                            <ng-container matColumnDef="fourchette"><th mat-header-cell *matHeaderCellDef>Fourchette</th><td mat-cell *matCellDef="let e" class="montant discret">{{ e.prixMin | xof }} – {{ e.prixMax | xof }}</td></ng-container>
+                            <ng-container matColumnDef="confiance"><th mat-header-cell *matHeaderCellDef>Confiance</th><td mat-cell *matCellDef="let e">{{ e.indiceConfiance == null ? '—' : (e.indiceConfiance * 100).toFixed(0) + ' %' }}</td></ng-container>
+                            <ng-container matColumnDef="par"><th mat-header-cell *matHeaderCellDef>Demandée par</th><td mat-cell *matCellDef="let e">{{ e.demandePar ?? '—' }}</td></ng-container>
+                            <tr mat-header-row *matHeaderRowDef="colonnes"></tr>
+                            <tr mat-row *matRowDef="let row; columns: colonnes" class="ligne-cliquable" tabindex="0" (click)="ouvrir(row)" (keydown.enter)="ouvrir(row)"></tr>
+                        </table>
+                    </div>
+                }
+            </section>
         }
-      </section>
-
-      <section class="carte">
-        <h2>Historique des estimations</h2>
-        @if (!historique()) { <app-chargement [nombre]="3" /> }
-        @else if (historique()!.length === 0) {
-          <app-etat-vide icone="calculate" titre="Pas encore d’estimation" message="Lancez l’estimation pour obtenir une fourchette de prix.">
-            <button mat-flat-button (click)="lancer()" [disabled]="enCours()">Lancer l’estimation</button>
-          </app-etat-vide>
-        } @else {
-          <div class="table-defilante">
-            <table mat-table [dataSource]="historique()!">
-              <ng-container matColumnDef="date"><th mat-header-cell *matHeaderCellDef>Date</th><td mat-cell *matCellDef="let e">{{ e.dateCreation | date:'dd/MM/yyyy HH:mm' }}</td></ng-container>
-              <ng-container matColumnDef="statut"><th mat-header-cell *matHeaderCellDef>Statut</th><td mat-cell *matCellDef="let e"><app-badge-statut [statut]="e.statut" /></td></ng-container>
-              <ng-container matColumnDef="central"><th mat-header-cell *matHeaderCellDef>Prix central</th><td mat-cell *matCellDef="let e" class="montant"><strong>{{ e.prixCentral | xof }}</strong></td></ng-container>
-              <ng-container matColumnDef="fourchette"><th mat-header-cell *matHeaderCellDef>Fourchette</th><td mat-cell *matCellDef="let e" class="montant discret">{{ e.prixMin | xof }} – {{ e.prixMax | xof }}</td></ng-container>
-              <ng-container matColumnDef="confiance"><th mat-header-cell *matHeaderCellDef>Confiance</th><td mat-cell *matCellDef="let e">{{ e.indiceConfiance == null ? '—' : (e.indiceConfiance * 100).toFixed(0) + ' %' }}</td></ng-container>
-              <ng-container matColumnDef="par"><th mat-header-cell *matHeaderCellDef>Demandée par</th><td mat-cell *matCellDef="let e">{{ e.demandePar ?? '—' }}</td></ng-container>
-              <tr mat-header-row *matHeaderRowDef="colonnes"></tr>
-              <tr mat-row *matRowDef="let row; columns: colonnes" class="ligne-cliquable" tabindex="0" (click)="ouvrir(row)" (keydown.enter)="ouvrir(row)"></tr>
-            </table>
-          </div>
-        }
-      </section>
-    }`,
+      
+    }
+  `,
   styles: `
     .fiche { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:16px 24px; margin:0; }
     .fiche dt { color:var(--mat-sys-on-surface-variant); font-size:.8125rem; } .fiche dd { margin:2px 0 0; font-weight:500; }`,

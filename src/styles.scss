@@ -59,3 +59,16 @@ h3 { font: 600 1rem/1.4 Inter, Roboto, sans-serif; margin: 0 0 8px; }
 .snack-erreur { --mat-snack-bar-container-color: #5a1d10; --mat-snack-bar-supporting-text-color: #fff; }
 .mat-mdc-dialog-container { --mdc-dialog-container-shape: 20px; }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+/* Impression du dossier client : seul le document est imprimé */
+@page { size: A4; margin: 14mm; }
+@media print {
+  .no-print, .barre, .menu, .mat-drawer-backdrop { display: none !important; }
+  html, body, .coque, .mat-drawer-container, .mat-drawer-content, mat-sidenav-content {
+    height: auto !important; overflow: visible !important; position: static !important; background: #fff !important;
+  }
+  mat-sidenav-content { margin-left: 0 !important; }
+  .contenu { padding: 0 !important; max-width: none !important; }
+  .carte { box-shadow: none !important; border: none !important; margin: 0 !important; }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
