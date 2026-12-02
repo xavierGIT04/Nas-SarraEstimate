@@ -74,7 +74,7 @@ const CLES_MONTANT = new Set(['montant', 'montantAnnonce', 'loyerMensuelNormalis
                     <form [formGroup]="form" (ngSubmit)="enregistrer()" novalidate>
                         <div class="grille">
                             <mat-form-field class="double"><mat-label>Nom du client (mandant)</mat-label>
-                                <input matInput formControlName="mandant" maxlength="150" placeholder="Ex. Mr Richard Gnininvi" />
+                                <input matInput formControlName="mandant" maxlength="150" placeholder="Ex. Mr Ama" />
                                 <mat-hint>Obligatoire pour émettre. Civilité incluse ; plusieurs mandants : « Mr X et Mme Y ».</mat-hint></mat-form-field>
                             <mat-form-field><mat-label>Prix demandé par le client (XOF, facultatif)</mat-label>
                                 <input matInput type="number" inputmode="decimal" formControlName="prixDemande" />

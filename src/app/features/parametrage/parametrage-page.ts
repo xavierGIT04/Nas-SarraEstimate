@@ -19,6 +19,14 @@ import { ConfirmationDialog } from '../../shared/confirmation-dialog';
 import { Chargement, ErreurPanneau, EtatVide } from '../../shared/ui';
 import { HistoriqueListe } from './historique-liste';
 import { ParametreFormDialog } from './parametre-form-dialog';
+import {MatFormField, MatFormFieldModule, MatLabel} from '@angular/material/form-field';
+import {MatInput, MatInputModule} from '@angular/material/input';
+
+
+/** Minuscules sans accents, pour une recherche tolérante. */
+function normaliser(texte: string): string {
+    return texte.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+}
 
 @Component({
     selector: 'app-historique-dialog',
@@ -50,7 +58,7 @@ export class HistoriqueDialog {
 
 @Component({
     selector: 'app-parametrage-page',
-    imports: [DecimalPipe, MatTableModule, MatButtonModule, MatIconModule, MatChipsModule, MatSlideToggleModule, MatTooltipModule, Chargement, EtatVide, ErreurPanneau, MatExpansionModule, NgTemplateOutlet],
+    imports: [DecimalPipe, MatTableModule, MatButtonModule, MatIconModule, MatChipsModule, MatSlideToggleModule, MatTooltipModule, Chargement, EtatVide, ErreurPanneau, MatExpansionModule, NgTemplateOutlet, MatFormField, MatLabel, MatInput],
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
         <div class="page-entete">
@@ -69,7 +77,22 @@ export class HistoriqueDialog {
             @if (definition(); as def) {
                 <div class="carte">
                     <div class="ligne barre">
-                        <h2>{{ lib(def.type) }}</h2><span class="espace"></span>
+                        <h2>{{ lib(def.type) }}</h2>
+                        <mat-form-field class="recherche">
+                            <mat-label>Rechercher</mat-label>
+                            <mat-icon matPrefix>search</mat-icon>
+                            <input matInput type="search" autocomplete="off" [value]="recherche()"
+                                   (input)="recherche.set($any($event.target).value)"
+                                   [placeholder]="aLocalites() ? 'Quartier, ville, localité, code…' : 'Libellé, code, clé…'" />
+                            @if (recherche()) {
+                                <button mat-icon-button matSuffix type="button" aria-label="Effacer la recherche" (click)="recherche.set('')">
+                                    <mat-icon>close</mat-icon></button>
+                            }
+                        </mat-form-field>
+                        @if (recherche() && lignes().length > 0) {
+                            <span class="discret" role="status">{{ lignesFiltrees().length }} / {{ lignes().length }}</span>
+                        }
+                        <span class="espace"></span>
                         @if (aActivation()) {
                             <mat-slide-toggle [checked]="actifsSeulement()" (change)="basculerActifs($event.checked)">Actifs seulement</mat-slide-toggle>
                         }
@@ -81,6 +104,11 @@ export class HistoriqueDialog {
                         <app-etat-vide icone="tune" [titre]="'Aucun élément pour « ' + lib(def.type) + ' »'"
                                        message="Les estimations ne pourront pas s’appuyer sur ce paramètre tant qu’il n’est pas renseigné.">
                             <button mat-flat-button (click)="ouvrir(null)"><mat-icon>add</mat-icon> Créer le premier</button>
+                        </app-etat-vide>
+                    } @else if (lignesFiltrees().length === 0) {
+                        <app-etat-vide icone="search_off" titre="Aucun résultat"
+                                       [message]="'Aucun élément ne correspond à « ' + recherche() + ' ».'">
+                            <button mat-stroked-button (click)="recherche.set('')">Effacer la recherche</button>
                         </app-etat-vide>
                     } @else if (groupe()) {
                         <ng-container *ngTemplateOutlet="tableau; context: { $implicit: courantes() }" />
@@ -95,7 +123,7 @@ export class HistoriqueDialog {
                             </mat-expansion-panel>
                         }
                     } @else {
-                        <ng-container *ngTemplateOutlet="tableau; context: { $implicit: lignes() }" />
+                        <ng-container *ngTemplateOutlet="tableau; context: { $implicit: lignesFiltrees() }" />
                     }
                     <ng-template #tableau let-donnees>
                         <div class="table-defilante">
@@ -209,6 +237,8 @@ export class HistoriqueDialog {
       .localites .etiquette {
         color: var(--mat-sys-on-surface-variant);
       }
+
+      
     `,
 })
 export class ParametragePage {
@@ -228,6 +258,21 @@ export class ParametragePage {
     protected readonly erreur = signal<ErreurApi | null>(null);
     /** Identifiants des lignes dont la liste de localités est dépliée. */
     protected readonly ouvertes = signal<ReadonlySet<number>>(new Set());
+
+    protected readonly recherche = signal('');
+
+    /** Lignes filtrées : chaque mot saisi doit apparaître dans au moins une valeur de la ligne. */
+    protected readonly lignesFiltrees = computed(() => {
+        const mots = normaliser(this.recherche()).split(/\s+/).filter(m => m.length > 0);
+        if (mots.length === 0) return this.lignes();
+        return this.lignes().filter(l => {
+            const texte = normaliser(Object.values(l.valeurs)
+                .filter(v => typeof v === 'string' || typeof v === 'number')
+                .join(' '));
+            return mots.every(m => texte.includes(m));
+        });
+    });
+
     protected readonly lib = libelle;
 
     protected readonly definition = computed(() => this.types().find(t => t.type === this.typeCourant()) ?? null);
@@ -237,8 +282,8 @@ export class ParametragePage {
     protected readonly aLocalites = computed(() => this.definition()?.champs.some(c => c.nom === 'localites') ?? false);
     /** Regroupement courant / avancé : seulement si la définition expose un champ « niveau » (paramètres globaux). */
     protected readonly groupe = computed(() => this.definition()?.champs.some(c => c.nom === 'niveau') ?? false);
-    protected readonly courantes = computed(() => this.lignes().filter(l => l.valeurs['niveau'] !== 'AVANCE'));
-    protected readonly avancees = computed(() => this.lignes().filter(l => l.valeurs['niveau'] === 'AVANCE'));
+    protected readonly courantes = computed(() => this.lignesFiltrees().filter(l => l.valeurs['niveau'] !== 'AVANCE'));
+    protected readonly avancees = computed(() => this.lignesFiltrees().filter(l => l.valeurs['niveau'] === 'AVANCE'));
     protected readonly colonnes = computed(() => {
         const noms = (this.definition()?.champs ?? [])
             .map(c => c.nom)
@@ -260,7 +305,7 @@ export class ParametragePage {
     private surParametres(p: ParamMap): void {
         const demande = p.get('type');
         const type = this.types().some(t => t.type === demande) ? demande : (this.types()[0]?.type ?? null);
-        if (type !== this.typeCourant()) { this.typeCourant.set(type); this.ouvertes.set(new Set()); this.charger(); }
+        if (type !== this.typeCourant()) { this.typeCourant.set(type); this.ouvertes.set(new Set()); this.recherche.set(''); this.charger(); }
         const creer = p.get('creer');
         if (creer && this.definition()) {
             this.ouvrir(null, { cle: creer });
