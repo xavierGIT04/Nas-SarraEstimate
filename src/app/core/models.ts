@@ -391,3 +391,16 @@ export interface DossierEstimationResponse {
     piecesAFournir: string[];
     conditions: string;
 }
+
+export type StatutMethode = 'APPLIQUEE' | 'NON_APPLICABLE' | 'DONNEES_INSUFFISANTES' | 'DESACTIVEE' | 'SANS_ESTIMATEUR' | 'NON_PRECISE';
+export interface DossierMethodeStatut { methode: MethodeEstimation; titre: string; statut: StatutMethode; motif: string }
+export interface DossierSynthese {
+    appliquees: number; applicables: number; total: number; moinsDeTroisMethodes: boolean;
+    message: string; methodes: DossierMethodeStatut[];
+}
+// SaisieDossierRequest : ajouter
+//   descriptionEnvironnement?: string | null;
+// DossierMethode : ajouter
+//   donneesUtilisees: string[]; etapes: string[]; limites: string;
+// DossierEstimationResponse : ajouter
+//   descriptionEnvironnement: string | null; environnementRetenu: string | null; syntheseMethodes: DossierSynthese;
