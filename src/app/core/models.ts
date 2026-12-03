@@ -398,9 +398,42 @@ export interface DossierSynthese {
     appliquees: number; applicables: number; total: number; moinsDeTroisMethodes: boolean;
     message: string; methodes: DossierMethodeStatut[];
 }
-// SaisieDossierRequest : ajouter
-//   descriptionEnvironnement?: string | null;
-// DossierMethode : ajouter
-//   donneesUtilisees: string[]; etapes: string[]; limites: string;
-// DossierEstimationResponse : ajouter
-//   descriptionEnvironnement: string | null; environnementRetenu: string | null; syntheseMethodes: DossierSynthese;
+export interface SaisieDossierRequest {
+    version?: number | null;
+    mandant?: string | null;
+    prixDemande?: number | null;
+    recommandation?: string | null;
+    ajustements?: AjustementRequest[] | null;
+    descriptionEnvironnement?: string | null;
+}
+export interface DossierMethode {
+    methode: MethodeEstimation; titre: string; explication: string;
+    donneesUtilisees: string[]; etapes: string[]; limites: string;
+    prixMin: number; prixCentral: number; prixMax: number;
+    indiceConfiance: number | null; partFusion: number | null;
+    /** JSON libre : objet si @JsonRawValue est honoré, sinon chaîne JSON. */
+    detail: unknown;
+}
+export interface DossierEstimationResponse {
+    estimationId: number;
+    version: number | null;
+    reference: string | null;
+    statut: StatutDossier;
+    dateEtablissement: string;
+    dateValidite: string;
+    identification: DossierIdentification;
+    contexteSecteur: string | null;
+    descriptionEnvironnement: string | null;
+    environnementRetenu: string | null;
+    resultat: DossierResultat;
+    syntheseMethodes: DossierSynthese;
+    methodes: DossierMethode[];
+    lectureEcart: string | null;
+    pointsAttention: string[];
+    avertissementsInternes: string[];
+    strategie: DossierStrategie;
+    forces: DossierAjustement[];
+    faiblesses: DossierAjustement[];
+    piecesAFournir: string[];
+    conditions: string;
+}

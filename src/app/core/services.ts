@@ -156,4 +156,8 @@ export class DossierService {
     emettre(estimationId: number): Observable<DossierEstimationResponse> {
         return this.http.post<DossierEstimationResponse>(`/api/estimations/${estimationId}/dossier/emission`, null);
     }
+    /** Document Word du dossier (brouillon ou émis), généré côté serveur. */
+    telecharger(estimationId: number): Observable<Blob> {
+        return this.http.get(`/api/estimations/${estimationId}/dossier/document`, { responseType: 'blob' });
+    }
 }
