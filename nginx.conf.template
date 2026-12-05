@@ -12,6 +12,7 @@ server {
     proxy_pass $backend;
     proxy_ssl_server_name on;
     proxy_set_header Host ${BACKEND_HOST};
+    proxy_set_header Origin "";
     proxy_set_header X-Utilisateur $http_x_utilisateur;
     proxy_set_header X-Proxy-Secret ${PROXY_SECRET};
     proxy_read_timeout 120s;   # réveil du backend gratuit : jusqu'à ~1 minute
