@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: nassara-frontend
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: NGINX_ENVSUBST_FILTER
+        value: "BACKEND_HOST|PROXY_SECRET"
+      - key: TEST_USER
+        value: agent
+      - key: TEST_PASSWORD
+        sync: false
+      - key: BACKEND_HOST
+        sync: false
+      - key: PROXY_SECRET
+        sync: false

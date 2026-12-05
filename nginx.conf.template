@@ -1,0 +1,24 @@
+server {
+  listen 8080;
+  root /usr/share/nginx/html;
+  index index.html;
+
+  auth_basic "Estimation - test";
+  auth_basic_user_file /etc/nginx/.htpasswd;
+
+  location /api/ {
+    resolver 1.1.1.1 valid=30s;
+    set $backend https://${BACKEND_HOST};
+    proxy_pass $backend;
+    proxy_ssl_server_name on;
+    proxy_set_header Host ${BACKEND_HOST};
+    proxy_set_header X-Utilisateur $http_x_utilisateur;
+    proxy_set_header X-Proxy-Secret ${PROXY_SECRET};
+    proxy_read_timeout 120s;   # réveil du backend gratuit : jusqu'à ~1 minute
+    client_max_body_size 10m;
+  }
+
+  location / {
+    try_files $uri $uri/ /index.html;
+  }
+}
