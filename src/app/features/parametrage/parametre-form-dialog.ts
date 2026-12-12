@@ -52,7 +52,7 @@ const NOMBRE = /^-?\d+([.,]\d+)?$/;
                    <mat-select [formControlName]="c.nom">
                           @for (o of options()[c.nom] ?? []; track o.id) { <mat-option [value]="o.valeurs['code']">{{ o.valeurs['libelle'] }}</mat-option> }
                    </mat-select>
-                   @if (data.item && c.immuable) { <mat-hint>Non modifiable après création.</mat-hint> }
+                   @if (data.item && c.immuable) { <mat-hint>Code attribué automatiquement : non modifiable.</mat-hint> }
                    @if (champ(c.nom).hasError('required')) { <mat-error>Champ obligatoire.</mat-error> }
                </mat-form-field>
             }
@@ -92,6 +92,7 @@ export class ParametreFormDialog {
     protected readonly data = inject<ParametreFormData>(MAT_DIALOG_DATA);
     /** Champs à saisir d'abord, interrupteurs ensuite (l'ordre relatif est conservé). */
     protected readonly champs = [...this.data.definition.champs]
+        .filter(c => !(this.data.item == null && c.immuable && c.optionnel))
         .sort((a, b) => Number(a.genre === 'BOOLEEN') - Number(b.genre === 'BOOLEEN'));
     private readonly ref = inject(MatDialogRef<ParametreFormDialog, ParametreResponse>);
     private readonly api = inject(ParametrageService);

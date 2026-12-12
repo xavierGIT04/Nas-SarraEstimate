@@ -2,12 +2,15 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, shareReplay } from 'rxjs';
 import {
-    AnnonceMarcheResponse, BienResponse, BienResume, CreationAnnonceMarcheRequest, CreationBienRequest,
+    AnnonceMarcheResponse, BienResponse, BienResume,
+    CorrectionDossierRequest, CreationAnnonceMarcheRequest, CreationBienRequest,
     CreationParametreRequest, CreationQuartierRequest, CreationTransactionRequest,
     DossierEstimationResponse, EstimationResponse,
     EstimationResumeResponse, HistoriqueParametreResponse, ModificationAnnonceMarcheRequest,
+    ModificationBienRequest, ModificationBienResponse,
     ModificationParametreRequest, ModificationTransactionRequest, PageResponse, ParametreResponse,
-    QuartierResume, RecalibrageResponse, ResultatSynchronisation,
+    QuartierResume, RecalibrageResponse,
+    RemplacementDossierRequest, ResultatSynchronisation, RevisionBien, RevisionDossier,
     SaisieDossierRequest, StatutTransaction, TransactionResponse,
     TypeParametreResponse,
 } from './models';
@@ -75,6 +78,13 @@ export class BienService {
   estimation(id: number): Observable<EstimationResponse> {
     return this.http.get<EstimationResponse>(`/api/estimations/${id}`);
   }
+
+   modifier(id: number, req: ModificationBienRequest): Observable<ModificationBienResponse> {
+        return this.http.put<ModificationBienResponse>(`/api/biens/${id}`, req);
+    }
+    revisions(id: number): Observable<RevisionBien[]> {
+        return this.http.get<RevisionBien[]>(`/api/biens/${id}/revisions`);
+    }
 }
 
 @Injectable({ providedIn: 'root' })
@@ -160,4 +170,16 @@ export class DossierService {
     telecharger(estimationId: number): Observable<Blob> {
         return this.http.get(`/api/estimations/${estimationId}/dossier/document`, { responseType: 'blob' });
     }
+
+    corriger(estimationId: number, req: CorrectionDossierRequest): Observable<DossierEstimationResponse> {
+        return this.http.put<DossierEstimationResponse>(`/api/estimations/${estimationId}/dossier/correction`, req);
+    }
+    revisions(estimationId: number): Observable<RevisionDossier[]> {
+        return this.http.get<RevisionDossier[]>(`/api/estimations/${estimationId}/dossier/revisions`);
+    }
+
+    remplacer(estimationId: number, req: RemplacementDossierRequest): Observable<DossierEstimationResponse> {
+        return this.http.post<DossierEstimationResponse>(`/api/estimations/${estimationId}/dossier/remplacement`, req);
+    }
+
 }

@@ -74,6 +74,7 @@ export interface CreationBienRequest {
     statutJuridiqueId: number;
     viabilisationIds?: number[] | null;
     equipements?: EquipementRequest[] | null;
+    criteres?: CritereBienRequest[] | null;
     typeBienId?: number | null;
     standingId?: number | null;
     surfaceBatieM2?: number | null;
@@ -82,6 +83,7 @@ export interface CreationBienRequest {
     locatifOuCommercial?: boolean | null;
     loyerMensuelActuel?: number | null;
     nombreLotsLocatifs?: number | null;
+
 }
 export interface EquipementResponse {
     id: number;
@@ -114,6 +116,7 @@ export interface BienResponse {
     nombreLotsLocatifs: number | null;
     equipements: EquipementResponse[];
     dateCreation: string;
+    criteres: CritereBienResponse[];
 }
 /** Ajout de l'étape 8 bis : GET /api/biens (liste paginée). */
 export interface BienResume {
@@ -338,7 +341,7 @@ export interface ProblemeApi {
 
 // ---------- Dossier client ----------
 export type TypeAjustement = 'FORCE' | 'FAIBLESSE';
-export type StatutDossier = 'BROUILLON' | 'EMIS';
+export type StatutDossier = 'BROUILLON' | 'EMIS' | 'REMPLACE';
 export type Positionnement = 'ATTRACTIF' | 'COHERENT' | 'SUPERIEUR';
 
 export interface AjustementRequest { type: TypeAjustement; libelle: string; commentaire?: string | null; impactPourcent?: number | null }
@@ -390,6 +393,7 @@ export interface DossierEstimationResponse {
     faiblesses: DossierAjustement[];
     piecesAFournir: string[];
     conditions: string;
+    criteres: CriteresRetenus | null;
 }
 
 export type StatutMethode = 'APPLIQUEE' | 'NON_APPLICABLE' | 'DONNEES_INSUFFISANTES' | 'DESACTIVEE' | 'SANS_ESTIMATEUR' | 'NON_PRECISE';
@@ -419,6 +423,7 @@ export interface DossierEstimationResponse {
     version: number | null;
     reference: string | null;
     statut: StatutDossier;
+    revision: number;
     dateEtablissement: string;
     dateValidite: string;
     identification: DossierIdentification;
@@ -436,4 +441,23 @@ export interface DossierEstimationResponse {
     faiblesses: DossierAjustement[];
     piecesAFournir: string[];
     conditions: string;
+    remplacement: { nouvelleEstimationId: number; motif: string; par: string; date: string } | null;
 }
+export interface CorrectionDossierRequest extends SaisieDossierRequest { motif: string }
+export interface RevisionDossier {
+    numero: number; champ: string; ancienneValeur: string | null; nouvelleValeur: string | null;
+    motif: string; modifiePar: string; date: string;
+}
+
+export interface ModificationBienRequest { version?: number | null; motif: string; bien: CreationBienRequest }
+export interface ModificationBienResponse { bien: BienResponse; revision: number; estimationsAvecDossierEmis: number[] }
+export type RevisionBien = RevisionDossier;
+export interface RemplacementDossierRequest { nouvelleEstimationId: number; motif: string }
+
+export interface CritereBienRequest { critereId: number; commentaire?: string | null }
+export interface CritereBienResponse {
+    id: number; critere: ReferenceResume | null; type: TypeAjustement;
+    coefficient: number; justification: string; commentaire: string | null;
+}
+export interface CritereRetenu { libelle: string; type: TypeAjustement; coefficient: number; justification: string; commentaire: string | null }
+export interface CriteresRetenus { facteur: number | null; lignes: CritereRetenu[] }

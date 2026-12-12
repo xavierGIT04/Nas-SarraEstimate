@@ -9,17 +9,18 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { filter, switchMap, tap } from 'rxjs';
 import { ErreurApi, enErreurApi } from '../../core/erreur-api';
-import { aujourdhuiIso, formaterXof, libelle } from '../../core/format';
+import {aujourdhuiIso, formaterNombre, formaterXof, libelle} from '../../core/format';
 import { BienResume, EstimationResumeResponse, TransactionResponse } from '../../core/models';
 import { BienService, TransactionService } from '../../core/services';
 import { ErreurPanneau } from '../../shared/ui';
+import {MontantInput} from "../../core/montant-input";
 
 const positif = (c: AbstractControl): ValidationErrors | null => (c.value == null || c.value === '' || Number(c.value) > 0 ? null : { positif: true });
 
 /** Saisie d'une vente réelle (statut initial : en cours). Le backend refuse un doublon, un loyer sur un terrain, etc. */
 @Component({
   selector: 'app-transactions-form-dialog',
-  imports: [ReactiveFormsModule, MatDialogModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatProgressSpinnerModule, ErreurPanneau],
+  imports: [ReactiveFormsModule, MatDialogModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatProgressSpinnerModule, ErreurPanneau, MontantInput],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h2 mat-dialog-title>Nouvelle transaction</h2>
@@ -41,7 +42,7 @@ const positif = (c: AbstractControl): ValidationErrors | null => (c.value == nul
           <mat-hint>Permet de mesurer l’écart entre l’estimation et le prix réel.</mat-hint></mat-form-field>
 
         <mat-form-field><mat-label>Prix de vente effectif (XOF)</mat-label>
-          <input matInput type="number" inputmode="decimal" formControlName="prixVenteEffectif" />
+          <input type="text" inputmode="decimal" montant formControlName="prixVenteEffectif" />
           @if (form.controls.prixVenteEffectif.invalid && form.controls.prixVenteEffectif.touched) { <mat-error>Indiquez un prix strictement positif.</mat-error> }</mat-form-field>
 
         <mat-form-field><mat-label>Date de la transaction</mat-label>
@@ -49,7 +50,7 @@ const positif = (c: AbstractControl): ValidationErrors | null => (c.value == nul
           @if (form.controls.dateTransaction.invalid && form.controls.dateTransaction.touched) { <mat-error>Indiquez une date (pas dans le futur).</mat-error> }</mat-form-field>
 
         <mat-form-field class="large"><mat-label>Loyer mensuel constaté (XOF, facultatif)</mat-label>
-          <input matInput type="number" inputmode="decimal" formControlName="loyerMensuelConstate" />
+          <input type="text" inputmode="decimal" montant formControlName="loyerMensuelConstate" />
           <mat-hint>Bien bâti locatif ou commercial uniquement ; loyer mensuel non meublé.</mat-hint>
           @if (form.controls.loyerMensuelConstate.invalid) { <mat-error>Le loyer doit être strictement positif.</mat-error> }</mat-form-field>
       </form>
@@ -96,7 +97,7 @@ export class TransactionFormDialog {
   }
 
   protected libelleBien(b: BienResume): string {
-    return `#${b.id} · ${libelle(b.nature)} · ${b.quartier?.libelle ?? '—'} · ${b.surfaceTerrainM2} m²`;
+    return `#${b.id} · ${libelle(b.nature)} · ${b.quartier?.libelle ?? '—'} · ${formaterNombre(b.surfaceTerrainM2)} m²`;
   }
   protected libelleEstimation(e: EstimationResumeResponse): string {
     return `#${e.id} · ${formaterXof(e.prixCentral)} · ${e.dateCreation.slice(0, 10)}`;

@@ -35,8 +35,8 @@ const LIBELLES: Record<string, string> = {
   TERRAIN: 'Terrain nu', BATI: 'Bâti', HEDONIQUE: 'Hédonique', COMPARAISON_MARCHE: 'Comparaison de marché',
   CAPITALISATION: 'Capitalisation', VENTE: 'Vente', LOCATION: 'Location', MENSUEL: 'Mensuel', NUITEE: 'À la nuitée',
   CATALOGUE_AGENCE: 'Catalogue agence', SAISIE_AGENT: 'Saisie agent',
-  titre: 'Titre', montant: 'Montant', montantAnnonce: 'Montant annoncé', surfaceTerrainM2: 'Surface terrain (m²)',
-  surfaceBatieM2: 'Surface bâtie (m²)', prixM2: 'Prix au m²', dateCollecte: 'Collectée le', urlSource: 'Lien',
+  titre: 'Titre', montant: 'Montant', montantAnnonce: 'Montant annoncé', surfaceTerrainM2: 'Superficie de la parcelle (m²)',
+  surfaceBatieM2: 'Surface habitable (bâtie) (m²)', prixM2: 'Prix au m²', dateCollecte: 'Collectée le', urlSource: 'Lien',
   source: 'Source', origine: 'Origine', periodicite: 'Périodicité', meuble: 'Meublé',
   loyerMensuelNormalise: 'Loyer mensuel normalisé', loyerMensuelCentral: 'Loyer mensuel central',
   loyerMensuelBas: 'Loyer mensuel bas', loyerMensuelHaut: 'Loyer mensuel haut',
@@ -56,6 +56,17 @@ const LIBELLES: Record<string, string> = {
     // dossier client
   FORCE: 'Force', FAIBLESSE: 'Faiblesse', BROUILLON: 'Brouillon', EMIS: 'Émis',
   ATTRACTIF: 'Prix attractif', COHERENT: 'Prix cohérent', SUPERIEUR: 'Prix supérieur à l’estimation',
+
+  mandant: 'Mandant', prixDemande: 'Prix demandé', recommandation: 'Recommandation',
+  descriptionEnvironnement: 'Environnement du bien', ajustements: 'Forces et faiblesses',
+
+  'criteres-qualitatifs': 'Critères qualitatifs',
+  categorie: 'Catégorie', typeCritere: 'Type', groupeExclusion: 'Groupe d’exclusion',
+  justification: 'Justification', batiUniquement: 'Bâti uniquement',
+  EMPLACEMENT: 'Emplacement', COMMODITES: 'Commodités', CADRE_VIE: 'Cadre de vie', SECURITE: 'Sécurité',
+  PARCELLE: 'Parcelle', ETAT: 'État (bâti)',
+  criteres: 'Critères retenus', sommeCriteres: 'Somme des critères', facteurQualitatif: 'Facteur qualitatif',
+  prixM2CentralQualifie: 'Prix au m² après ajustement qualitatif', commentaire: 'Commentaire',
 };
 
 export function libelle(nom: string): string {

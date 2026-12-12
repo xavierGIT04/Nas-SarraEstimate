@@ -4,6 +4,7 @@ export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'biens' },
   { path: 'biens', title: 'Biens estimés', loadComponent: () => import('./features/biens/biens-liste-page').then(m => m.BiensListePage) },
   { path: 'biens/nouveau', title: 'Nouveau bien', loadComponent: () => import('./features/biens/bien-form-page').then(m => m.BienFormPage) },
+  { path: 'biens/:id/modifier', title: 'Modifier le bien', loadComponent: () => import('./features/biens/bien-form-page').then(m => m.BienFormPage) },
   { path: 'biens/:id', title: 'Bien', loadComponent: () => import('./features/biens/bien-detail-page').then(m => m.BienDetailPage) },
   { path: 'estimations/:id', title: 'Estimation', loadComponent: () => import('./features/estimations/estimation-page').then(m => m.EstimationPage) },
   { path: 'annonces', title: 'Annonces de marché', loadComponent: () => import('./features/annonces/annonces-page').then(m => m.AnnoncesPage) },

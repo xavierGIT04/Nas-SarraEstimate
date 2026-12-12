@@ -6,15 +6,16 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTableModule } from '@angular/material/table';
 import { Router, RouterLink } from '@angular/router';
 import { ErreurApi, enErreurApi } from '../../core/erreur-api';
-import { libelle } from '../../core/format';
-import { BienResponse, EstimationResumeResponse } from '../../core/models';
+import {formaterPourcentage, libelle} from '../../core/format';
+import {BienResponse, EstimationResumeResponse, RevisionBien} from '../../core/models';
 import { BienService } from '../../core/services';
 import { XofPipe } from '../../core/xof.pipe';
 import { BadgeStatut, Chargement, ErreurPanneau, EtatVide } from '../../shared/ui';
+import {NombrePipe} from "../../core/nombre.pipe";
 
 @Component({
   selector: 'app-bien-detail-page',
-  imports: [DatePipe, RouterLink, XofPipe, MatButtonModule, MatIconModule, MatProgressSpinnerModule, MatTableModule, BadgeStatut, Chargement, EtatVide, ErreurPanneau],
+    imports: [DatePipe, RouterLink, XofPipe, MatButtonModule, MatIconModule, MatProgressSpinnerModule, MatTableModule, BadgeStatut, Chargement, EtatVide, ErreurPanneau, NombrePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (erreurBien()) { <app-erreur-panneau [erreur]="erreurBien()" /> }
@@ -27,9 +28,11 @@ import { BadgeStatut, Chargement, ErreurPanneau, EtatVide } from '../../shared/u
                     @if (b.ville) {, {{ b.ville.libelle }}}
                     </h1>
                     <p>{{ b.adresse ?? 'Adresse non renseignée' }} · saisi le {{ b.dateCreation | date:'dd MMMM yyyy':'':'fr' }}</p>
+                    <p class="discret">« Calculer » applique les méthodes disponibles à ce bien et enregistre une nouvelle estimation. Chaque calcul conserve sa propre version dans l'historique.</p>
                 </div>
                 <div class="ligne">
                     <a mat-button routerLink="/biens"><mat-icon>arrow_back</mat-icon> Biens</a>
+                    <a mat-stroked-button [routerLink]="['/biens', b.id, 'modifier']"><mat-icon>edit</mat-icon> Modifier</a>
                     <button mat-flat-button (click)="lancer()" [disabled]="enCours()">
                         <mat-icon>calculate</mat-icon> @if (enCours()) { <mat-spinner diameter="18" /> } @else { Lancer l’estimation }
                     </button>
@@ -38,10 +41,16 @@ import { BadgeStatut, Chargement, ErreurPanneau, EtatVide } from '../../shared/u
 
             <app-erreur-panneau [erreur]="erreurEstimation()" />
 
+            @if (obsolete()) {
+                <div class="erreur-bandeau" role="status" style="padding:12px 16px;margin-bottom:16px;border-radius:12px;background:#fffaf0;border:1px solid #f1dfb8;color:#7a4a00">
+                    <strong>Le bien a été modifié depuis la dernière estimation.</strong> Calculez une nouvelle estimation, puis remplacez le dossier émis depuis sa page « Dossier client ».
+                </div>
+            }
+
             <section class="carte">
                 <h2>Caractéristiques</h2>
                 <dl class="fiche">
-                    <div><dt>Surface du terrain</dt><dd>{{ b.surfaceTerrainM2 }} m²</dd></div>
+                    <div><dt>Superficie de la parcelle</dt><dd>{{ b.surfaceTerrainM2 | nombre }} m²</dd></div>
                     <div><dt>Type de voie</dt><dd>{{ b.typeVoie?.libelle }}</dd></div>
                     <div><dt>Topographie</dt><dd>{{ b.topographie?.libelle }}</dd></div>
                     <div><dt>Statut juridique</dt><dd>{{ b.statutJuridique?.libelle }}</dd></div>
@@ -49,7 +58,7 @@ import { BadgeStatut, Chargement, ErreurPanneau, EtatVide } from '../../shared/u
                     @if (b.nature === 'BATI') {
                         <div><dt>Type de bien</dt><dd>{{ b.typeBien?.libelle }}</dd></div>
                         <div><dt>Standing</dt><dd>{{ b.standing?.libelle }}</dd></div>
-                        <div><dt>Surface bâtie</dt><dd>{{ b.surfaceBatieM2 }} m²</dd></div>
+                        <div><dt>Surface habitable (bâtie)</dt><dd>{{ b.surfaceTerrainM2 | nombre }} m²</dd></div>
                         <div><dt>Année de construction</dt><dd>{{ b.anneeConstruction }}</dd></div>
                         @if (b.nombreNiveaux) { <div><dt>Niveaux</dt><dd>{{ b.nombreNiveaux }}</dd></div> }
                         <div><dt>Locatif / commercial</dt><dd>{{ b.locatifOuCommercial ? 'Oui' : 'Non' }}</dd></div>
@@ -61,6 +70,12 @@ import { BadgeStatut, Chargement, ErreurPanneau, EtatVide } from '../../shared/u
                     <h3>Équipements</h3>
                     <div class="ligne">@for (e of b.equipements; track e.id) {
                         <span class="puce info">{{ e.typeEquipement?.libelle }} · {{ e.montantRetenu | xof }}{{ e.montant == null ? ' (catalogue)' : '' }}</span> }</div>
+                }
+                @if (b.criteres.length) {
+                    <h3>Critères qualitatifs</h3>
+                    <div class="ligne">@for (c of b.criteres; track c.id) {
+                        <span class="puce" [class.ok]="c.coefficient > 0" [class.alerte]="c.coefficient < 0" [title]="c.justification">
+                            {{ c.critere?.libelle }} · {{ pctSigne(c.coefficient) }}</span> }</div>
                 }
             </section>
 
@@ -86,6 +101,15 @@ import { BadgeStatut, Chargement, ErreurPanneau, EtatVide } from '../../shared/u
                     </div>
                 }
             </section>
+
+            @if (revisions().length) {
+                <section class="carte">
+                    <h2>Journal des modifications</h2>
+                    <ul>@for (r of revisions(); track $index) {
+                        <li><strong>Révision {{ r.numero }}</strong> · {{ lib(r.champ) }} : « {{ r.ancienneValeur ?? '∅' }} » → « {{ r.nouvelleValeur ?? '∅' }} »
+                            · {{ r.modifiePar }}, {{ dateFr(r.date) }} · motif : {{ r.motif }}</li> }</ul>
+                </section>
+            }
         }
       
     }
@@ -107,6 +131,16 @@ export class BienDetailPage implements OnInit {
   protected readonly enCours = signal(false);
   protected readonly colonnes = ['date', 'statut', 'central', 'fourchette', 'confiance', 'par'];
   protected readonly lib = libelle;
+  protected pctSigne(v: number): string { return (v > 0 ? '+' : '') + formaterPourcentage(v); }
+
+  protected readonly revisions = signal<RevisionBien[]>([]);
+  protected dateFr(iso: string): string { return new Date(iso).toLocaleString('fr-FR'); }
+    /** Vrai si le bien a été modifié après la dernière estimation. */
+  protected obsolete(): boolean {
+        const r = this.revisions(), h = this.historique();
+        if (!r.length || !h || h.length === 0) return false;
+        return new Date(h[0].dateCreation) < new Date(r[r.length - 1].date);
+  }
 
   ngOnInit(): void {
     const id = Number(this.id());
@@ -116,6 +150,7 @@ export class BienDetailPage implements OnInit {
       this.router.navigate([], { queryParams: { estimer: null }, queryParamsHandling: 'merge', replaceUrl: true });
       this.lancer();
     }
+    this.api.revisions(id).subscribe({ next: r => this.revisions.set(r), error: () => this.revisions.set([]) });
   }
 
   private rechargerHistorique(): void {

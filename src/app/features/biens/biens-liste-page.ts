@@ -10,10 +10,11 @@ import { libelle } from '../../core/format';
 import { BienResume, PageResponse } from '../../core/models';
 import { BienService } from '../../core/services';
 import { Chargement, ErreurPanneau, EtatVide } from '../../shared/ui';
+import {NombrePipe} from "../../core/nombre.pipe";
 
 @Component({
   selector: 'app-biens-liste-page',
-  imports: [DatePipe, RouterLink, MatTableModule, MatPaginatorModule, MatButtonModule, MatIconModule, Chargement, EtatVide, ErreurPanneau],
+    imports: [DatePipe, RouterLink, MatTableModule, MatPaginatorModule, MatButtonModule, MatIconModule, Chargement, EtatVide, ErreurPanneau, NombrePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page-entete">
@@ -46,7 +47,7 @@ import { Chargement, ErreurPanneau, EtatVide } from '../../shared/ui';
                         <ng-container matColumnDef="adresse"><th mat-header-cell *matHeaderCellDef>Adresse</th>
                             <td mat-cell *matCellDef="let b">{{ b.adresse ?? '—' }}</td></ng-container>
                         <ng-container matColumnDef="surface"><th mat-header-cell *matHeaderCellDef>Surface du terrain</th>
-                            <td mat-cell *matCellDef="let b" class="montant">{{ b.surfaceTerrainM2 }} m²</td></ng-container>
+                            <td mat-cell *matCellDef="let b" class="montant">{{ b.surfaceTerrainM2 | nombre }} m²</td></ng-container>
                         <ng-container matColumnDef="date"><th mat-header-cell *matHeaderCellDef>Saisi le</th>
                             <td mat-cell *matCellDef="let b">{{ b.dateCreation | date:'dd MMM yyyy':'':'fr' }}</td></ng-container>
                         <ng-container matColumnDef="ouvrir"><th mat-header-cell *matHeaderCellDef></th>

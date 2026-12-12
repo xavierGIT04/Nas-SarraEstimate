@@ -13,13 +13,14 @@ import { versIso } from '../../core/format';
 import { AnnonceMarcheResponse, CreationAnnonceMarcheRequest, NatureBien, ParametreResponse, PeriodiciteLoyer, TypeAnnonce } from '../../core/models';
 import { AnnonceService } from '../../core/services';
 import { ErreurPanneau } from '../../shared/ui';
+import {MontantInput} from "../../core/montant-input";
 
 export interface AnnonceFormData { annonce: AnnonceMarcheResponse | null; quartiers: ParametreResponse[]; typesBien: ParametreResponse[] }
 const positif = (c: AbstractControl): ValidationErrors | null => (c.value == null || c.value === '' || Number(c.value) > 0 ? null : { positif: true });
 
 @Component({
   selector: 'app-annonce-form-dialog',
-  imports: [ReactiveFormsModule, MatDialogModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatDatepickerModule, MatProgressSpinnerModule, ErreurPanneau],
+  imports: [ReactiveFormsModule, MatDialogModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatDatepickerModule, MatProgressSpinnerModule, ErreurPanneau, MontantInput],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h2 mat-dialog-title>{{ edition ? 'Corriger la saisie' : 'Nouvelle annonce' }}</h2>
@@ -42,15 +43,15 @@ const positif = (c: AbstractControl): ValidationErrors | null => (c.value == nul
           <mat-option [value]="null">—</mat-option>
           @for (t of data.typesBien; track t.id) { <mat-option [value]="t.id">{{ t.valeurs['libelle'] }}</mat-option> }</mat-select></mat-form-field>
         <mat-form-field><mat-label>{{ type() === 'VENTE' ? 'Prix demandé (XOF)' : 'Loyer demandé (XOF)' }}</mat-label>
-          <input matInput type="number" inputmode="decimal" formControlName="montant" />
+          <input type="text" inputmode="decimal" montant formControlName="montant" />
           @if (form.controls.montant.invalid && form.controls.montant.touched) { <mat-error>Indiquez un montant strictement positif.</mat-error> }</mat-form-field>
         @if (type() === 'VENTE') {
-          <mat-form-field><mat-label>Surface du terrain (m²)</mat-label><input matInput type="number" inputmode="decimal" formControlName="surfaceTerrainM2" />
+          <mat-form-field><mat-label>Superficie de la parcelle(m²)</mat-label><input type="text" inputmode="decimal" montant formControlName="surfaceTerrainM2" />
             <mat-hint>…ou le nombre de lots ci-contre.</mat-hint></mat-form-field>
           <mat-form-field><mat-label>Nombre de lots</mat-label><input matInput type="number" inputmode="decimal" formControlName="nombreLots" />
             @if (form.hasError('surfaceOuLots')) { <mat-error>Surface OU lots, jamais les deux.</mat-error> }</mat-form-field>
         }
-        <mat-form-field><mat-label>Surface bâtie (m², facultatif)</mat-label><input matInput type="number" inputmode="decimal" formControlName="surfaceBatieM2" /></mat-form-field>
+        <mat-form-field><mat-label>Surface habitable (bâtie) (m², facultatif)</mat-label><input type="text" inputmode="decimal" montant formControlName="surfaceBatieM2" /></mat-form-field>
         @if (type() === 'LOCATION') {
           <mat-form-field><mat-label>Périodicité</mat-label><mat-select formControlName="periodicite">
             <mat-option value="MENSUEL">Mensuel (longue durée)</mat-option><mat-option value="NUITEE">À la nuitée</mat-option></mat-select></mat-form-field>

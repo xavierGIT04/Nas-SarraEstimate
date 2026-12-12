@@ -9,11 +9,12 @@ import { ErreurApi, enErreurApi } from '../../core/erreur-api';
 import { ParametreResponse } from '../../core/models';
 import { BienService } from '../../core/services';
 import { ErreurPanneau } from '../../shared/ui';
+import {MontantInput} from "../../core/montant-input";
 
 /** Création rapide d'un quartier inconnu : libellé + prix de base initial (marqué « provisoire » par le backend). */
 @Component({
   selector: 'app-quartier-rapide-dialog',
-  imports: [ReactiveFormsModule, MatDialogModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatProgressSpinnerModule, ErreurPanneau],
+  imports: [ReactiveFormsModule, MatDialogModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatProgressSpinnerModule, ErreurPanneau, MontantInput],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h2 mat-dialog-title>Nouveau quartier</h2>
@@ -24,7 +25,7 @@ import { ErreurPanneau } from '../../shared/ui';
         <mat-form-field><mat-label>Nom du quartier</mat-label><input matInput formControlName="libelle" maxlength="150" />
           @if (form.controls.libelle.hasError('required')) { <mat-error>Champ obligatoire.</mat-error> }</mat-form-field>
         <mat-form-field><mat-label>Prix de base du terrain nu (XOF/m²)</mat-label>
-          <input matInput type="number" inputmode="decimal" formControlName="prix" min="0" />
+          <input matInput type="text" inputmode="decimal" montant formControlName="prix" />
           @if (form.controls.prix.invalid) { <mat-error>Indiquez un prix strictement positif.</mat-error> }</mat-form-field>
       </form>
       <app-erreur-panneau [erreur]="erreur()" />
