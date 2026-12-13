@@ -67,6 +67,16 @@ const LIBELLES: Record<string, string> = {
   PARCELLE: 'Parcelle', ETAT: 'État (bâti)',
   criteres: 'Critères retenus', sommeCriteres: 'Somme des critères', facteurQualitatif: 'Facteur qualitatif',
   prixM2CentralQualifie: 'Prix au m² après ajustement qualitatif', commentaire: 'Commentaire',
+
+  'ventes-marche': 'Ventes du marché',
+  DECLARE: 'Prix déclaré (acte)', CONSTATE: 'Prix constaté',
+  ACTE_NOTARIE: 'Acte notarié', NOTAIRE_PARTENAIRE: 'Notaire partenaire', AGENT_TERRAIN: 'Agent de terrain',
+  PARTENAIRE_AGENCE: 'Partenaire de l’agence', AUTRE: 'Autre',
+  NON_VERIFIEE: 'Non vérifiée', RECOUPEE: 'Recoupée (2 sources)', DOCUMENTEE: 'Documentée (pièce vue)',
+  typePrix: 'Type de prix', typeSource: 'Source', verification: 'Vérification', dateVente: 'Date de vente',
+  libelleSource: 'Libellé de la source', ventesMarche: 'Ventes du marché retenues',
+  prixM2Redresse: 'Prix au m² retenu', nombreAnnonces: 'Annonces retenues', nombreVentesMarche: 'Ventes du marché retenues',
+  nombreVentesAgence: 'Ventes de l’agence', redressementPrixDeclares: 'Redressement des prix déclarés',
 };
 
 export function libelle(nom: string): string {

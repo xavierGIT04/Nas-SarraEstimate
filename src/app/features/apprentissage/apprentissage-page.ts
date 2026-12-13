@@ -111,6 +111,17 @@ const NF_TAUX = new Intl.NumberFormat('fr-FR', { style: 'percent', minimumFracti
                 </section>
             }
 
+            @if (b.ventesMarcheEnAttente > 0) {
+                <p class="discret">{{ b.ventesMarcheEnAttente }} vente(s) du marché attendent que leur quartier atteigne le minimum de ventes.</p>
+            }
+            @if (b.ventesMarcheEcartees.length) {
+                <section class="carte avert">
+                    <h2><mat-icon>warning_amber</mat-icon> Ventes du marché non utilisées pour apprendre</h2>
+                    <p class="discret">Elles restent utilisables par les estimations. Complétez-les (site, vérification) ou laissez-les ainsi.</p>
+                    <ul>@for (v of b.ventesMarcheEcartees; track v.venteId) { <li><strong>Vente #{{ v.venteId }}</strong> : {{ v.raison }}</li> }</ul>
+                </section>
+            }
+
             @if (b.transactionsEcartees.length) {
                 <section class="carte avert">
                     <h2><mat-icon>warning_amber</mat-icon> Transactions écartées</h2>
@@ -119,6 +130,7 @@ const NF_TAUX = new Intl.NumberFormat('fr-FR', { style: 'percent', minimumFracti
                         <li><strong>Transaction #{{ t.transactionId }}</strong> (bien #{{ t.bienId }}) : {{ t.raison }}</li> }</ul>
                 </section>
             }
+            · {{ b.ventesMarcheIntegrees }} vente(s) du marché {{ b.simulation ? 'seraient intégrée(s)' : 'intégrée(s)' }}
         }`,
     styles: `
       .bandeau { display:flex; gap:12px; align-items:center; padding:14px 18px; margin-bottom:20px; border-radius:16px; background:#e9f6ef; color:#14532d; }

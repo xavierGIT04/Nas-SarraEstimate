@@ -4,15 +4,16 @@ import { Observable, shareReplay } from 'rxjs';
 import {
     AnnonceMarcheResponse, BienResponse, BienResume,
     CorrectionDossierRequest, CreationAnnonceMarcheRequest, CreationBienRequest,
-    CreationParametreRequest, CreationQuartierRequest, CreationTransactionRequest,
+    CreationParametreRequest, CreationQuartierRequest, CreationTransactionRequest, CreationVenteMarcheRequest,
     DossierEstimationResponse, EstimationResponse,
     EstimationResumeResponse, HistoriqueParametreResponse, ModificationAnnonceMarcheRequest,
     ModificationBienRequest, ModificationBienResponse,
-    ModificationParametreRequest, ModificationTransactionRequest, PageResponse, ParametreResponse,
+    ModificationParametreRequest, ModificationTransactionRequest,
+    ModificationVenteMarcheRequest, PageResponse, ParametreResponse,
     QuartierResume, RecalibrageResponse,
     RemplacementDossierRequest, ResultatSynchronisation, RevisionBien, RevisionDossier,
     SaisieDossierRequest, StatutTransaction, TransactionResponse,
-    TypeParametreResponse,
+    TypeParametreResponse, VenteMarcheResponse,
 } from './models';
 
 @Injectable({ providedIn: 'root' })
@@ -182,4 +183,25 @@ export class DossierService {
         return this.http.post<DossierEstimationResponse>(`/api/estimations/${estimationId}/dossier/remplacement`, req);
     }
 
+}
+
+/** Lot E : ventes observées sur le marché. */
+@Injectable({ providedIn: 'root' })
+export class VenteMarcheService {
+    private readonly http = inject(HttpClient);
+
+    lister(quartierId: number | null, actifsSeulement: boolean): Observable<VenteMarcheResponse[]> {
+        let params = new HttpParams().set('actifsSeulement', actifsSeulement);
+        if (quartierId != null) params = params.set('quartierId', quartierId);
+        return this.http.get<VenteMarcheResponse[]>('/api/ventes-marche', { params });
+    }
+    creer(req: CreationVenteMarcheRequest): Observable<VenteMarcheResponse> {
+        return this.http.post<VenteMarcheResponse>('/api/ventes-marche', req);
+    }
+    modifier(id: number, req: ModificationVenteMarcheRequest): Observable<VenteMarcheResponse> {
+        return this.http.patch<VenteMarcheResponse>(`/api/ventes-marche/${id}`, req);
+    }
+    desactiver(id: number): Observable<VenteMarcheResponse> {
+        return this.http.post<VenteMarcheResponse>(`/api/ventes-marche/${id}/desactivation`, null);
+    }
 }

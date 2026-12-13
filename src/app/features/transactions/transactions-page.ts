@@ -54,7 +54,7 @@ const STATUTS: StatutTransaction[] = ['EN_COURS', 'CONCLUE', 'VALIDEE', 'ANNULEE
                     @if (d.contenu.length === 0) {
                         <app-etat-vide icone="receipt_long" titre="Aucune transaction"
                                        message="Saisissez une vente réelle pour alimenter l’apprentissage continu.">
-                            <button mat-flat-button (click)="ouvrirCreation()"><mat-icon>add</mat-icon> Saisir une vente</button>
+                            <button mat-flat-button (click)="ouvrirCreation()"><mat-icon>add</mat-icon> Saisir une transaction</button>
                         </app-etat-vide>
                     } @else {
                         <div class="table-defilante">

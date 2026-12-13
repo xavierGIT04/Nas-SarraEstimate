@@ -14,13 +14,14 @@ import { BienResume, EstimationResumeResponse, TransactionResponse } from '../..
 import { BienService, TransactionService } from '../../core/services';
 import { ErreurPanneau } from '../../shared/ui';
 import {MontantInput} from "../../core/montant-input";
+import {MatDatepicker, MatDatepickerInput, MatDatepickerToggle} from "@angular/material/datepicker";
 
 const positif = (c: AbstractControl): ValidationErrors | null => (c.value == null || c.value === '' || Number(c.value) > 0 ? null : { positif: true });
 
 /** Saisie d'une vente réelle (statut initial : en cours). Le backend refuse un doublon, un loyer sur un terrain, etc. */
 @Component({
   selector: 'app-transactions-form-dialog',
-  imports: [ReactiveFormsModule, MatDialogModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatProgressSpinnerModule, ErreurPanneau, MontantInput],
+    imports: [ReactiveFormsModule, MatDialogModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatProgressSpinnerModule, ErreurPanneau, MontantInput, MatDatepickerInput, MatDatepicker, MatDatepickerToggle],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h2 mat-dialog-title>Nouvelle transaction</h2>
@@ -42,15 +43,16 @@ const positif = (c: AbstractControl): ValidationErrors | null => (c.value == nul
           <mat-hint>Permet de mesurer l’écart entre l’estimation et le prix réel.</mat-hint></mat-form-field>
 
         <mat-form-field><mat-label>Prix de vente effectif (XOF)</mat-label>
-          <input type="text" inputmode="decimal" montant formControlName="prixVenteEffectif" />
+          <input matInput type="text" inputmode="decimal" montant formControlName="prixVenteEffectif" />
           @if (form.controls.prixVenteEffectif.invalid && form.controls.prixVenteEffectif.touched) { <mat-error>Indiquez un prix strictement positif.</mat-error> }</mat-form-field>
 
         <mat-form-field><mat-label>Date de la transaction</mat-label>
-          <input matInput type="date" [max]="aujourdhui" formControlName="dateTransaction" />
+          <input matInput [matDatepicker]="dp" [max]="aujourdhui" formControlName="dateTransaction" />
+            <mat-datepicker-toggle matIconSuffix [for]="dp" /><mat-datepicker #dp />
           @if (form.controls.dateTransaction.invalid && form.controls.dateTransaction.touched) { <mat-error>Indiquez une date (pas dans le futur).</mat-error> }</mat-form-field>
 
         <mat-form-field class="large"><mat-label>Loyer mensuel constaté (XOF, facultatif)</mat-label>
-          <input type="text" inputmode="decimal" montant formControlName="loyerMensuelConstate" />
+          <input matInput type="text" inputmode="decimal" montant formControlName="loyerMensuelConstate" />
           <mat-hint>Bien bâti locatif ou commercial uniquement ; loyer mensuel non meublé.</mat-hint>
           @if (form.controls.loyerMensuelConstate.invalid) { <mat-error>Le loyer doit être strictement positif.</mat-error> }</mat-form-field>
       </form>

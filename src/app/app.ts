@@ -34,6 +34,7 @@ export class App {
         { route: '/biens/nouveau', icone: 'add_home', texte: 'Nouveau bien', exact: true },
         { route: '/annonces', icone: 'campaign', texte: 'Annonces de marché', exact: false },
         { route: '/transactions', icone: 'receipt_long', texte: 'Transactions', exact: false },
+        { route: '/ventes', icone: 'sell', texte: 'Ventes du marché', exact: false },
         { route: '/apprentissage', icone: 'model_training', texte: 'Apprentissage', exact: false },
         { route: '/parametrage', icone: 'tune', texte: 'Paramétrage', exact: true },
         { route: '/parametrage/historique', icone: 'history', texte: 'Historique des paramètres', exact: true },

@@ -324,7 +324,11 @@ export interface RecalibrageResponse {
     quartiersEnAttente: QuartierEnAttente[];
     standingsEnAttente: StandingEnAttente[];
     transactionsEcartees: TransactionEcartee[];
+    ventesMarcheIntegrees: number;
+    ventesMarcheEnAttente: number;
+    ventesMarcheEcartees: VenteEcartee[];
 }
+export interface VenteEcartee { venteId: number; raison: string }
 
 // ---------- Erreurs (RFC 9457, ProblemDetail) ----------
 export interface ProblemeApi {
@@ -461,3 +465,30 @@ export interface CritereBienResponse {
 }
 export interface CritereRetenu { libelle: string; type: TypeAjustement; coefficient: number; justification: string; commentaire: string | null }
 export interface CriteresRetenus { facteur: number | null; lignes: CritereRetenu[] }
+
+// ---------- Ventes du marché (lot E) ----------
+export type TypePrixVente = 'DECLARE' | 'CONSTATE';
+export type TypeSourceVente = 'ACTE_NOTARIE' | 'NOTAIRE_PARTENAIRE' | 'AGENT_TERRAIN' | 'PARTENAIRE_AGENCE' | 'AUTRE';
+export type NiveauVerification = 'NON_VERIFIEE' | 'RECOUPEE' | 'DOCUMENTEE';
+export interface VenteMarcheResponse {
+    id: number; version: number; quartierId: number; quartier: string; ville: string | null;
+    nature: NatureBien; surfaceTerrainM2: number; surfaceBatieM2: number | null;
+    prix: number; prixAuM2: number | null; typePrix: TypePrixVente; dateVente: string;
+    typeSource: TypeSourceVente; libelleSource: string | null; verification: NiveauVerification;
+    commentaire: string | null; saisiePar: string | null; actif: boolean;
+    typeVoie: ReferenceResume | null; topographie: ReferenceResume | null; statutJuridique: ReferenceResume | null;
+    integreApprentissage: boolean; avertissement: string | null;
+}
+export interface CreationVenteMarcheRequest {
+    quartierId: number; nature: NatureBien; surfaceTerrainM2: number; surfaceBatieM2?: number | null;
+    prix: number; typePrix: TypePrixVente; dateVente: string; typeSource: TypeSourceVente;
+    libelleSource?: string | null; verification: NiveauVerification; commentaire?: string | null;
+    typeVoieId?: number | null; topographieId?: number | null; statutJuridiqueId?: number | null;
+}
+export interface ModificationVenteMarcheRequest {
+    version?: number | null; motif: string;
+    surfaceTerrainM2?: number | null; surfaceBatieM2?: number | null; prix?: number | null;
+    typePrix?: TypePrixVente | null; dateVente?: string | null; typeSource?: TypeSourceVente | null;
+    libelleSource?: string | null; verification?: NiveauVerification | null; commentaire?: string | null;
+    typeVoieId?: number | null; topographieId?: number | null; statutJuridiqueId?: number | null;
+}
